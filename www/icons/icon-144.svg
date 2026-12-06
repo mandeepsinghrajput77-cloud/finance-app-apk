@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <!-- Background circle -->
+  <circle cx="96" cy="96" r="96" fill="#16a34a"/>
+  
+  <!-- Wallet shape -->
+  <path d="M48 68 L48 124 C48 132.837 55.163 140 64 140 L128 140 C136.837 140 144 132.837 144 124 L144 68 C144 59.163 136.837 52 128 52 L64 52 C55.163 52 48 59.163 48 68 Z" fill="white"/>
+  
+  <!-- Wallet inner detail -->
+  <path d="M64 68 L64 124 C64 128.971 68.029 133 73 133 L119 133 C123.971 133 128 128.971 128 124 L128 68 C128 63.029 123.971 59 119 59 L73 59 C68.029 59 64 63.029 64 68 Z" fill="#16a34a"/>
+  
+  <!-- Card slots -->
+  <path d="M73 76 L119 76 C121.209 76 123 77.791 123 80 L123 88 C123 90.209 121.209 92 119 92 L73 92 C70.791 92 69 90.209 69 88 L69 80 C69 77.791 70.791 76 73 76 Z" fill="white"/>
+  
+  <path d="M73 104 L119 104 C121.209 104 123 105.791 123 108 L123 116 C123 118.209 121.209 120 119 120 L73 120 C70.791 120 69 118.209 69 116 L69 108 C69 105.791 70.791 104 73 104 Z" fill="white"/>
+  
+  <!-- Money symbol -->
+  <text x="96" y="100" font-family="system-ui, sans-serif" font-size="28" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">₹</text>
+</svg>
