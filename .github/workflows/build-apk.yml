@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Signed Release APK
 on:
   push:
     branches: [ main ]
@@ -12,13 +12,18 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Build Debug APK
+      - name: Generate Keystore & Build Signed Release APK
         run: |
           cd android
+          keytool -genkey -v -keystore release-key.jks -alias financetracker -keyalg RSA -keysize 2048 -validity 10000 -storepass Finance@2026 -keypass Finance@2026 -dname "CN=Mandeep, OU=Dev, O=FinanceTracker, L=Dhanbad, S=Jharkhand, C=IN"
           chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK
+          ./gradlew assembleRelease
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.jks -storepass Finance@2026 -keypass Finance@2026 app/build/outputs/apk/release/app-release-unsigned.apk financetracker
+          $ANDROID_HOME/build-tools/34.0.0/zipalign -v 4 app/build/outputs/apk/release/app-release-unsigned.apk app-release-signed.apk
+      - name: Upload Signed Release APK & Keystore
         uses: actions/upload-artifact@v4
         with:
-          name: FinanceTracker-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: FinanceTracker-Release-APK
+          path: |
+            android/app-release-signed.apk
+            android/release-key.jks
