@@ -1,5 +1,14 @@
 {
   "appId": "com.mandeep.financetracker",
   "appName": "Finance Tracker",
-  "webDir": "www"
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
 }

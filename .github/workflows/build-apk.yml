@@ -1,29 +1,100 @@
 name: Build Signed Release APK
+
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Generate Keystore & Build Signed Release APK
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install npm dependencies
         run: |
-          cd android
-          keytool -genkey -v -keystore release-key.jks -alias financetracker -keyalg RSA -keysize 2048 -validity 10000 -storepass Finance@2026 -keypass Finance@2026 -dname "CN=Mandeep, OU=Dev, O=FinanceTracker, L=Dhanbad, S=Jharkhand, C=IN"
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Build offline web assets
+        run: npm run build:web
+
+      - name: Verify www is fully offline (no CDN links)
+        run: npm run check:offline
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Verify web assets were copied into Android project
+        run: |
+          test -f android/app/src/main/assets/public/index.html || { echo "index.html Android assets me nahi mili"; exit 1; }
+          test -f android/app/src/main/assets/capacitor.config.json || { echo "capacitor.config.json Android assets me nahi mili"; exit 1; }
+
+      - name: Build release APK (unsigned)
+        working-directory: android
+        run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.jks -storepass Finance@2026 -keypass Finance@2026 app/build/outputs/apk/release/app-release-unsigned.apk financetracker
-          $ANDROID_HOME/build-tools/34.0.0/zipalign -v 4 app/build/outputs/apk/release/app-release-unsigned.apk app-release-signed.apk
-      - name: Upload Signed Release APK & Keystore
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Locate built APK
+        id: locate
+        run: |
+          APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK" ]; then echo "Release APK nahi mila"; exit 1; fi
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Keystore
+        run: |
+          keytool -genkey -v -keystore "$RUNNER_TEMP/release-key.jks" -alias financetracker -keyalg RSA -keysize 2048 -validity 10000 -storepass Finance@2026 -keypass Finance@2026 -dname "CN=Mandeep, OU=Dev, O=FinanceTracker, L=Dhanbad, S=Jharkhand, C=IN"
+
+      - name: zipalign
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          echo "BT=$BT" >> "$GITHUB_ENV"
+          "$BT/zipalign" -p -f -v 4 "${{ steps.locate.outputs.apk }}" "$RUNNER_TEMP/app-aligned.apk" > /dev/null
+
+      - name: Sign with apksigner (v2 + v3)
+        run: |
+          mkdir -p dist
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/release-key.jks" \
+            --ks-key-alias financetracker \
+            --ks-pass pass:Finance@2026 \
+            --key-pass pass:Finance@2026 \
+            --v1-signing-enabled false \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out dist/FinanceTracker-release-signed.apk \
+            "$RUNNER_TEMP/app-aligned.apk"
+          cp "$RUNNER_TEMP/release-key.jks" dist/release-key.jks
+
+      - name: Verify signature and contents
+        run: |
+          "$BT/apksigner" verify --verbose --print-certs dist/FinanceTracker-release-signed.apk
+          unzip -l dist/FinanceTracker-release-signed.apk | grep -E "assets/public/index.html|assets/capacitor.config.json"
+
+      - name: Upload signed APK & Keystore
         uses: actions/upload-artifact@v4
         with:
-          name: FinanceTracker-Release-APK
+          name: FinanceTracker-release-signed
           path: |
-            android/app-release-signed.apk
-            android/release-key.jks
+            dist/FinanceTracker-release-signed.apk
+            dist/release-key.jks
+          if-no-files-found: error
