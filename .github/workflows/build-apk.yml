@@ -28,7 +28,7 @@ jobs:
 
       - name: Install npm dependencies
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm install
 
       - name: Build offline web assets
         run: npm run build:web
