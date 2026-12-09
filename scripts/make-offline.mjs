@@ -238,6 +238,11 @@ if (used.lucide || /lucide\.createIcons/.test(html)) {
   ok ? log('vendor/lucide.min.js ready') : warn('lucide copy nahi hua (npm install lucide)');
   if (!used.lucide && ok && !/vendor\/lucide\.min\.js/.test(html)) warn('index.html me lucide.createIcons() hai par lucide script tag nahi mila; <script src="vendor/lucide.min.js"></script> add karein.');
 }
+// index.html already links css/fonts.css but the generated font files are missing -> rebuild Inter
+if (!fontFamilies.length && /css\/fonts\.css/.test(html) && !fs.existsSync(path.join(WWW, 'css', 'fonts.css'))) {
+  log('css/fonts.css missing, rebuilding Inter');
+  fontFamilies.push({ name: 'Inter', weights: [400, 500, 600, 700] });
+}
 if (fontFamilies.length) buildFonts(fontFamilies);
 
 if (html !== original) {

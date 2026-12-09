@@ -12,137 +12,59 @@
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
     <link rel="apple-touch-icon" href="./icons/icon-192.svg">
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js via CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Lucide Icons via CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Apply saved theme before first paint (no flash) -->
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            200: '#bbf7d0',
-                            300: '#86efac',
-                            400: '#4ade80',
-                            500: '#22c55e',
-                            600: '#16a34a',
-                            700: '#15803d',
-                            800: '#166534',
-                            900: '#14532d',
-                        },
-                        expense: {
-                            50: '#fef2f2',
-                            100: '#fee2e2',
-                            200: '#fecaca',
-                            300: '#fca5a5',
-                            400: '#f87171',
-                            500: '#ef4444',
-                            600: '#dc2626',
-                            700: '#b91c1c',
-                            800: '#991b1b',
-                            900: '#7f1d1d',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    }
-                }
-            }
-        }
+        try {
+            var __t = localStorage.getItem('ft-theme');
+            if (!__t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) __t = 'dark';
+            if (__t === 'dark') document.documentElement.classList.add('dark');
+        } catch (e) {}
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Local, offline assets (built by scripts/make-offline.mjs + tailwind.config.js) -->
+    <link rel="stylesheet" href="css/tailwind.css">
+    <script src="vendor/chart.umd.js"></script>
+    <script src="vendor/lucide.min.js"></script>
+    <link rel="stylesheet" href="css/fonts.css">
+
     <style>
         * {
             font-family: 'Inter', system-ui, sans-serif;
         }
-        
+
         /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
         /* Smooth transitions */
-        .transaction-item {
-            animation: slideIn 0.3s ease-out;
-        }
-        
+        .transaction-item { animation: slideIn 0.3s ease-out; }
         @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-
-        .modal-enter {
-            animation: modalIn 0.2s ease-out;
-        }
-        
+        .modal-enter { animation: modalIn 0.2s ease-out; }
         @keyframes modalIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
         }
+        .chart-container { position: relative; height: 250px; width: 100%; }
 
-        .chart-container {
-            position: relative;
-            height: 250px;
-            width: 100%;
-        }
-
-        /* Focus styles for accessibility */
-        input:focus, select:focus, button:focus {
-            outline: none;
-            ring: 2px;
-            ring-offset: 2px;
-        }
+        /* Focus styles */
+        input:focus, select:focus, button:focus { outline: none; }
+        button:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
 
         /* Number input styling */
         input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
         /* Toast animation */
-        .toast-enter {
-            animation: toastIn 0.3s ease-out;
-        }
-        .toast-exit {
-            animation: toastOut 0.3s ease-in forwards;
-        }
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateX(100%); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes toastOut {
-            from { opacity: 1; transform: translateX(0); }
-            to { opacity: 0; transform: translateX(100%); }
-        }
+        .toast-enter { animation: toastIn 0.3s ease-out; }
+        .toast-exit { animation: toastOut 0.3s ease-in forwards; }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(100%); } }
 
         /* Category badge colors */
         .category-food { background: #fef3c7; color: #92400e; }
@@ -159,75 +81,306 @@
         .category-gift { background: #fce7f3; color: #9d174d; }
         .category-other-income { background: #e0e7ff; color: #3730a3; }
 
-        /* Haptic feedback simulation */
-        .btn-press:active {
-            transform: scale(0.98);
+        .btn-press:active { transform: scale(0.98); }
+        input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+
+        /* ---------- Responsive amounts (cards never cut big numbers) ---------- */
+        .stat-card { min-width: 0; }
+        .stat-amount {
+            display: block;
+            font-size: clamp(0.8rem, 4.2vw, 1.5rem);
+            line-height: 1.3;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
         }
+
+        /* ---------- Segmented period filter ---------- */
+        .seg { display: flex; gap: 2px; background: #f1f5f9; padding: 4px; border-radius: 12px; overflow-x: auto; scrollbar-width: none; }
+        .seg::-webkit-scrollbar { display: none; }
+        .seg button {
+            flex: 1 0 auto; padding: 8px 9px; font-size: 11px; font-weight: 600;
+            color: #64748b; border-radius: 9px; transition: all .15s; white-space: nowrap;
+        }
+        .period-row { display: flex; gap: 8px; align-items: stretch; }
+        .period-row .seg { flex: 1; min-width: 0; }
+        .date-btn {
+            position: relative; flex: 0 0 44px; width: 44px; border-radius: 12px; background: #f1f5f9;
+            color: #64748b; display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .date-btn.active { background: #16a34a; color: #fff; }
+        .date-btn input {
+            position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+            margin: 0; padding: 0; border: 0; min-width: 0;
+        }
+        .day-chip {
+            display: inline-flex; align-items: center; gap: 8px; background: #dcfce7; color: #166534;
+            border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 12px; font-weight: 600;
+        }
+        .day-chip button { width: 20px; height: 20px; border-radius: 50%; background: rgba(22,101,52,.15); line-height: 1; font-size: 11px; }
+        .seg button.active { background: #fff; color: #15803d; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+        /* ---------- Budget progress ---------- */
+        .budget-track { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 8px; }
+        .budget-fill { height: 100%; width: 0; border-radius: 999px; transition: width .4s ease, background-color .3s; background: #22c55e; }
+        .budget-fill.warn { background: #f59e0b; }
+        .budget-fill.over { background: #ef4444; }
+        .budget-text-ok { color: #15803d; }
+        .budget-text-warn { color: #b45309; }
+        .budget-text-over { color: #dc2626; }
+
+        /* ---------- Header icon buttons ---------- */
+        .icon-btn {
+            width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center;
+            justify-content: center; color: #475569; transition: background-color .15s;
+        }
+        .icon-btn:hover { background: #f1f5f9; }
+        .icon-sun { display: none; }
+        html.dark .icon-sun { display: inline-block; }
+        html.dark .icon-moon { display: none; }
+
+        /* ---------- Backup reminder banner ---------- */
+        .backup-banner {
+            background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
+            border-radius: 16px; padding: 12px 14px;
+        }
+        .backup-banner button { font-size: 13px; font-weight: 600; border-radius: 10px; padding: 7px 12px; }
+        .backup-banner .b-primary { background: #d97706; color: #fff; }
+        .backup-banner .b-ghost { background: transparent; color: #92400e; }
+
+        /* ---------- PIN lock screen ---------- */
+        .lock-screen {
+            position: fixed; inset: 0; z-index: 100; background: #f8fafc;
+            display: flex; align-items: center; justify-content: center; padding: 24px;
+        }
+        .lock-screen.hidden { display: none; }
+        .lock-inner { width: 100%; max-width: 320px; text-align: center; }
+        .lock-icon {
+            width: 64px; height: 64px; border-radius: 20px; background: #dcfce7; color: #15803d;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+        }
+        .lock-title { font-size: 20px; font-weight: 700; color: #0f172a; }
+        .lock-msg { font-size: 14px; color: #64748b; margin-top: 6px; min-height: 20px; }
+        .lock-msg.error { color: #dc2626; }
+        .pin-dots { display: flex; gap: 14px; justify-content: center; margin: 22px 0; }
+        .pin-dots span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #94a3b8; transition: all .12s; }
+        .pin-dots span.filled { background: #16a34a; border-color: #16a34a; }
+        .pin-dots.shake { animation: shake .35s; }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); }
+            40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); }
+        }
+        .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .pin-pad button {
+            height: 60px; border-radius: 18px; background: #fff; border: 1px solid #e2e8f0;
+            font-size: 22px; font-weight: 600; color: #0f172a;
+        }
+        .pin-pad button:active { background: #dcfce7; }
+        .pin-pad button:disabled { opacity: .4; }
+        .pin-pad .ghost { background: transparent; border-color: transparent; }
+        .forgot-link { margin-top: 20px; font-size: 13px; color: #64748b; text-decoration: underline; }
+
+        body.booting #app { visibility: hidden; }
+        .pin-input { letter-spacing: .5em; text-align: center; }
+
+        /* ---------- Dark mode ---------- */
+        html.dark { color-scheme: dark; }
+        html.dark body { background: #0b1220; color: #e2e8f0; }
+        html.dark .bg-white { background-color: #1e293b; }
+        html.dark .bg-slate-50 { background-color: #0f172a; }
+        html.dark .bg-slate-100 { background-color: #334155; }
+        html.dark .hover\:bg-slate-200:hover { background-color: #475569; }
+        html.dark .hover\:bg-slate-100:hover { background-color: #334155; }
+        html.dark .border-slate-100, html.dark .border-slate-200 { border-color: #334155; }
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #334155; }
+        html.dark .text-slate-900 { color: #f1f5f9; }
+        html.dark .text-slate-800, html.dark .text-slate-700 { color: #e2e8f0; }
+        html.dark .text-slate-600 { color: #cbd5e1; }
+        html.dark .text-slate-500, html.dark .text-slate-400 { color: #94a3b8; }
+        html.dark .text-slate-300 { color: #64748b; }
+        html.dark .text-primary-600 { color: #4ade80; }
+        html.dark .text-primary-700 { color: #86efac; }
+        html.dark .text-expense-600 { color: #f87171; }
+        html.dark .text-expense-700 { color: #fca5a5; }
+        html.dark .bg-primary-50 { background-color: rgba(34,197,94,.15); }
+        html.dark .bg-primary-100 { background-color: rgba(34,197,94,.22); }
+        html.dark .border-primary-300 { border-color: #22c55e; }
+        html.dark .hover\:bg-expense-50:hover, html.dark .hover\:bg-expense-100:hover { background-color: rgba(239,68,68,.2); }
+        html.dark .border-slate-200.rounded-2xl { border-color: #475569; }
+        html.dark input, html.dark select, html.dark textarea {
+            background-color: #0f172a; color: #f1f5f9; border-color: #334155;
+        }
+        html.dark input::placeholder { color: #64748b; }
+        html.dark .focus\:bg-white:focus { background-color: #1e293b; }
+        html.dark ::-webkit-scrollbar-track { background: #1e293b; }
+        html.dark ::-webkit-scrollbar-thumb { background: #475569; }
+        html.dark .seg { background: #0f172a; }
+        html.dark .date-btn { background: #0f172a; color: #94a3b8; }
+        html.dark .date-btn.active { background: #16a34a; color: #fff; }
+        html.dark .day-chip { background: rgba(34,197,94,.2); color: #86efac; }
+        html.dark .day-chip button { background: rgba(134,239,172,.2); }
+        html.dark .seg button { color: #94a3b8; }
+        html.dark .seg button.active { background: #334155; color: #4ade80; }
+        html.dark .budget-track { background: #334155; }
+        html.dark .budget-text-ok { color: #4ade80; }
+        html.dark .budget-text-warn { color: #fbbf24; }
+        html.dark .budget-text-over { color: #f87171; }
+        html.dark .icon-btn { color: #cbd5e1; }
+        html.dark .icon-btn:hover { background: #334155; }
+        html.dark .backup-banner { background: #422006; border-color: #92400e; color: #fde68a; }
+        html.dark .backup-banner .b-ghost { color: #fde68a; }
+        html.dark .lock-screen { background: #0b1220; }
+        html.dark .lock-icon { background: rgba(34,197,94,.2); color: #4ade80; }
+        html.dark .lock-title { color: #f1f5f9; }
+        html.dark .lock-msg { color: #94a3b8; }
+        html.dark .lock-msg.error { color: #f87171; }
+        html.dark .pin-pad button { background: #1e293b; border-color: #334155; color: #f1f5f9; }
+        html.dark .pin-pad button:active { background: #14532d; }
+        html.dark .pin-pad .ghost { background: transparent; border-color: transparent; }
+        html.dark .forgot-link { color: #94a3b8; }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen">
+<body class="bg-slate-50 min-h-screen booting">
     <!-- Toast Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- PIN Lock Screen -->
+    <div id="lock-screen" class="lock-screen hidden" role="dialog" aria-modal="true" aria-label="App locked">
+        <div class="lock-inner">
+            <div class="lock-icon"><i data-lucide="lock" class="w-8 h-8"></i></div>
+            <h2 class="lock-title">Enter PIN</h2>
+            <p id="lock-msg" class="lock-msg">Enter your 4-digit PIN to unlock</p>
+            <div id="pin-dots" class="pin-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div id="pin-pad" class="pin-pad"></div>
+            <button id="forgot-pin-btn" type="button" class="forgot-link">Forgot PIN?</button>
+        </div>
+    </div>
+
     <!-- Main App Container -->
-    <div class="min-h-screen flex flex-col">
+    <div id="app" class="min-h-screen flex flex-col">
         <!-- Header -->
         <header class="bg-white shadow-sm sticky top-0 z-40">
-            <div class="px-4 py-3 flex items-center justify-between">
-                <h1 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="wallet" class="w-6 h-6 text-primary-600"></i>
-                    Finance Tracker
+            <div class="px-4 py-3 flex items-center justify-between gap-2">
+                <h1 class="text-xl font-bold text-slate-900 flex items-center gap-2 min-w-0">
+                    <i data-lucide="wallet" class="w-6 h-6 text-primary-600 shrink-0"></i>
+                    <span class="truncate">Finance Tracker</span>
                 </h1>
-                <button 
-                    id="reset-btn"
-                    class="text-sm text-slate-500 hover:text-expense-600 transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-expense-50"
-                    aria-label="Reset all data"
-                >
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Reset</span>
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="theme-btn" class="icon-btn" aria-label="Toggle dark mode" title="Dark mode">
+                        <i data-lucide="moon" class="icon-moon w-5 h-5"></i>
+                        <i data-lucide="sun" class="icon-sun w-5 h-5"></i>
+                    </button>
+                    <button id="settings-btn" class="icon-btn" aria-label="Settings" title="Settings">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
+                    <button
+                        id="reset-btn"
+                        class="text-sm text-slate-500 hover:text-expense-600 transition-colors flex items-center gap-1 px-2 py-2 rounded-lg hover:bg-expense-50"
+                        aria-label="Reset all data"
+                    >
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Reset</span>
+                    </button>
+                </div>
             </div>
         </header>
 
-        <!-- Balance Cards -->
         <main class="flex-1 p-4 space-y-4 overflow-y-auto pb-24">
-            <div class="grid grid-cols-3 gap-3">
-                <!-- Total Balance -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm font-medium text-slate-500">Balance</span>
-                        <i data-lucide="credit-card" class="w-5 h-5 text-slate-400"></i>
+            <!-- Backup reminder (every 15 days) -->
+            <div id="backup-banner" class="backup-banner hidden" role="alert">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="database-backup" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                    <div class="flex-1 min-w-0">
+                        <p id="backup-banner-text" class="text-sm font-medium"></p>
+                        <div class="flex gap-2 mt-2">
+                            <button id="banner-backup-btn" type="button" class="b-primary">Backup now</button>
+                            <button id="banner-later-btn" type="button" class="b-ghost">Remind me later</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Period filter (Summary) -->
+            <div>
+                <div class="period-row">
+                    <div id="period-tabs" class="seg" role="tablist" aria-label="Summary period">
+                        <button type="button" data-period="today" role="tab">Today</button>
+                        <button type="button" data-period="month" role="tab">This Month</button>
+                        <button type="button" data-period="last" role="tab">Last Month</button>
+                        <button type="button" data-period="year" role="tab">This Year</button>
+                        <button type="button" data-period="all" role="tab">All Time</button>
+                    </div>
+                    <label id="day-picker-btn" class="date-btn" title="Pick a specific day">
+                        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                        <input type="date" id="day-picker" aria-label="Pick a specific day">
+                    </label>
+                </div>
+                <div id="day-chip-wrap" class="hidden mt-2">
+                    <span class="day-chip"><span id="day-chip-text"></span><button type="button" id="day-chip-clear" aria-label="Clear selected day">✕</button></span>
+                </div>
+            </div>
+
+            <!-- Balance Cards -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                <div class="stat-card bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500">Balance</span>
+                        <i data-lucide="credit-card" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 shrink-0"></i>
                     </div>
                     <div class="mt-2">
-                        <p id="total-balance" class="text-2xl font-bold text-slate-900">₹0.00</p>
+                        <p id="total-balance" class="stat-amount text-slate-900">₹0.00</p>
                     </div>
                 </div>
 
-                <!-- Total Income -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm font-medium text-slate-500">Income</span>
-                        <i data-lucide="trending-up" class="w-5 h-5 text-primary-500"></i>
+                <div class="stat-card bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500">Income</span>
+                        <i data-lucide="trending-up" class="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 shrink-0"></i>
                     </div>
                     <div class="mt-2">
-                        <p id="total-income" class="text-2xl font-bold text-primary-600">₹0.00</p>
+                        <p id="total-income" class="stat-amount text-primary-600">₹0.00</p>
                     </div>
                 </div>
 
-                <!-- Total Expenses -->
-                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm font-medium text-slate-500">Expenses</span>
-                        <i data-lucide="trending-down" class="w-5 h-5 text-expense-500"></i>
+                <div class="stat-card bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500">Expenses</span>
+                        <i data-lucide="trending-down" class="w-4 h-4 sm:w-5 sm:h-5 text-expense-500 shrink-0"></i>
                     </div>
                     <div class="mt-2">
-                        <p id="total-expenses" class="text-2xl font-bold text-expense-600">₹0.00</p>
+                        <p id="total-expenses" class="stat-amount text-expense-600">₹0.00</p>
                     </div>
+                </div>
+            </div>
+
+            <!-- Monthly Budget -->
+            <div id="budget-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-base font-semibold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="target" class="w-5 h-5 text-primary-600"></i>
+                        Monthly Budget
+                    </h2>
+                    <button id="budget-btn" type="button" class="text-sm font-semibold text-primary-600 px-3 py-1.5 rounded-lg hover:bg-primary-50">Set Budget</button>
+                </div>
+                <p id="budget-empty" class="text-sm text-slate-500 mt-2">Set a monthly spending limit to track your progress.</p>
+                <div id="budget-info" class="hidden mt-3">
+                    <div class="flex items-baseline justify-between gap-2 text-sm">
+                        <span id="budget-spent" class="font-semibold text-slate-900"></span>
+                        <span id="budget-total" class="text-slate-500"></span>
+                    </div>
+                    <div class="budget-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="budget-bar">
+                        <div id="budget-fill" class="budget-fill"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs mt-2">
+                        <span id="budget-remaining" class="font-medium"></span>
+                        <span id="budget-percent" class="text-slate-500"></span>
+                    </div>
+                    <p id="budget-month" class="text-xs text-slate-400 mt-1"></p>
                 </div>
             </div>
 
             <!-- Add Transaction Button -->
-            <button 
+            <button
                 id="add-transaction-btn"
                 class="w-full btn-press bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-2xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary-600/25 active:shadow-none"
                 aria-label="Add new transaction"
@@ -238,10 +391,13 @@
 
             <!-- Chart Section -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
-                    <i data-lucide="pie-chart" class="w-5 h-5 text-primary-600"></i>
-                    Expenses by Category
-                </h2>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <h2 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="pie-chart" class="w-5 h-5 text-primary-600"></i>
+                        Expenses by Category
+                    </h2>
+                    <span id="chart-period" class="text-xs text-slate-500 whitespace-nowrap"></span>
+                </div>
                 <div class="chart-container">
                     <canvas id="expense-chart"></canvas>
                 </div>
@@ -250,15 +406,15 @@
             </div>
 
             <!-- Transaction History -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <div id="history-section" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
                     <h2 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
                         <i data-lucide="history" class="w-5 h-5 text-primary-600"></i>
-                        Transaction History
+                        History
                     </h2>
-                    <span id="transaction-count" class="text-sm text-slate-500 bg-slate-100 px-2 py-1 rounded-full">0 transactions</span>
+                    <span id="transaction-count" class="text-sm text-slate-500 bg-slate-100 px-2 py-1 rounded-full whitespace-nowrap">0 transactions</span>
                 </div>
-                
+
                 <!-- Data Backup Section -->
                 <div class="px-4 py-3 border-b border-slate-100 bg-slate-50">
                     <h3 class="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
@@ -266,7 +422,7 @@
                         Data Backup
                     </h3>
                     <div class="flex flex-wrap gap-2">
-                        <button 
+                        <button
                             id="export-json-btn"
                             class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl transition-colors flex items-center gap-2"
                             aria-label="Export transactions as JSON backup"
@@ -274,7 +430,7 @@
                             <i data-lucide="download" class="w-4 h-4"></i>
                             Export Backup (JSON)
                         </button>
-                        <button 
+                        <button
                             id="import-json-btn"
                             class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition-colors flex items-center gap-2"
                             aria-label="Import transactions from JSON backup"
@@ -282,8 +438,8 @@
                             <i data-lucide="upload" class="w-4 h-4"></i>
                             Import Backup
                         </button>
-                        <input type="file" id="import-file-input" accept=".json" class="hidden" aria-label="Select JSON backup file">
-                        <button 
+                        <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" aria-label="Select JSON backup file">
+                        <button
                             id="download-csv-btn"
                             class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition-colors flex items-center gap-2"
                             aria-label="Download transactions as CSV for Excel"
@@ -291,6 +447,48 @@
                             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                             Download CSV
                         </button>
+                        <button
+                            id="download-pdf-btn"
+                            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition-colors flex items-center gap-2"
+                            aria-label="Download PDF statement"
+                        >
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            Download PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter + Search -->
+                <div class="px-4 py-3 border-b border-slate-100 space-y-2">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input
+                            type="search"
+                            id="search-input"
+                            placeholder="Search category, note, amount, date..."
+                            autocomplete="off"
+                            class="w-full pl-9 pr-9 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white transition-all"
+                            aria-label="Search transactions"
+                        >
+                        <button id="search-clear" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-slate-400 hover:text-slate-600" aria-label="Clear search">✕</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <select
+                            id="history-period"
+                            class="flex-1 min-w-0 px-3 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500"
+                            aria-label="Filter history by period"
+                        >
+                            <option value="today">Today</option>
+                            <option value="month">This Month</option>
+                            <option value="last">Last Month</option>
+                            <option value="year">This Year</option>
+                            <option value="all">All Time</option>
+                            <option value="day" hidden>Selected day</option>
+                        </select>
+                        <label id="history-day-btn" class="date-btn" style="min-height:42px" title="Pick a specific day">
+                            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                            <input type="date" id="history-day-picker" aria-label="Pick a specific day">
+                        </label>
                     </div>
                 </div>
 
@@ -301,6 +499,11 @@
                     <i data-lucide="receipt" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
                     <p class="text-slate-500">No transactions yet</p>
                     <p class="text-sm text-slate-400 mt-1">Tap "Add Transaction" to get started</p>
+                </div>
+                <div id="no-results" class="hidden px-4 py-10 text-center">
+                    <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+                    <p class="text-slate-500">No matching transactions</p>
+                    <p class="text-sm text-slate-400 mt-1">Try another search or period</p>
                 </div>
             </div>
         </main>
@@ -325,15 +528,11 @@
     </div>
 
     <!-- Add/Edit Transaction Modal -->
-    <div id="modal-overlay" class="fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-overlay" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-4 md:p-6 modal-enter max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-6">
                 <h2 id="modal-title" class="text-xl font-bold text-slate-900">Add Transaction</h2>
-                <button 
-                    id="close-modal"
-                    class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors"
-                    aria-label="Close modal"
-                >
+                <button id="close-modal" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors" aria-label="Close modal">
                     <i data-lucide="x" class="w-5 h-5 text-slate-600"></i>
                 </button>
             </div>
@@ -341,7 +540,6 @@
             <form id="transaction-form" class="space-y-5">
                 <input type="hidden" id="transaction-id" name="id">
 
-                <!-- Type Selector -->
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-3">Type</label>
                     <div class="flex gap-3" role="radiogroup" aria-label="Transaction type">
@@ -358,72 +556,59 @@
                     </div>
                 </div>
 
-                <!-- Amount -->
                 <div>
-                    <label for="amount" class="block text-sm font-medium text-slate-700 mb-2">Amount (₹)</label>
+                    <label for="amount" class="block text-sm font-medium text-slate-700 mb-2">Amount (<span data-currency-symbol>₹</span>)</label>
                     <div class="relative">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg font-semibold">₹</span>
-                        <input 
-                            type="number" 
-                            id="amount" 
-                            name="amount" 
-                            placeholder="0.00"
-                            step="0.01"
-                            min="0.01"
-                            required
+                        <span data-currency-symbol class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg font-semibold">₹</span>
+                        <input
+                            type="number" id="amount" name="amount" placeholder="0.00" step="0.01" min="0.01" inputmode="decimal" required
                             class="w-full pl-8 pr-4 py-3.5 text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/20 transition-all"
                             aria-label="Transaction amount in rupees"
                         >
                     </div>
                 </div>
 
-                <!-- Category -->
                 <div>
                     <label for="category" class="block text-sm font-medium text-slate-700 mb-2">Category</label>
-                    <select 
-                        id="category" 
-                        name="category" 
-                        required
+                    <select
+                        id="category" name="category" required
                         class="w-full px-4 py-3.5 text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/20 transition-all appearance-none bg-no-repeat bg-right pr-10"
-                        style="background-image: url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e\"); background-position: right 1rem center; background-size: 1.5em;"
+                        style="background-image: url(&quot;data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e&quot;); background-position: right 1rem center; background-size: 1.5em;"
                     >
                         <option value="">Select a category</option>
                     </select>
+                    <div id="custom-category-wrap" class="hidden mt-3">
+                        <label for="custom-category" class="block text-sm font-medium text-slate-700 mb-2">Custom category name</label>
+                        <input
+                            type="text" id="custom-category" maxlength="30" list="custom-category-list" autocomplete="off"
+                            placeholder="e.g. Rent, Pets, Gym..."
+                            class="w-full px-4 py-3.5 text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/20 transition-all"
+                            aria-label="Custom category name"
+                        >
+                        <datalist id="custom-category-list"></datalist>
+                        <p class="text-xs text-slate-500 mt-1">Leave empty to keep it as plain "Other".</p>
+                    </div>
                 </div>
 
-                <!-- Description -->
                 <div>
                     <label for="description" class="block text-sm font-medium text-slate-700 mb-2">Description (Optional)</label>
-                    <input 
-                        type="text" 
-                        id="description" 
-                        name="description" 
-                        placeholder="e.g., Grocery shopping, Salary, Rent..."
-                        maxlength="100"
+                    <input
+                        type="text" id="description" name="description" placeholder="e.g., Grocery shopping, Salary, Rent..." maxlength="100"
                         class="w-full px-4 py-3.5 text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/20 transition-all"
                         aria-label="Transaction description"
                     >
                 </div>
 
-                <!-- Date -->
                 <div>
                     <label for="date" class="block text-sm font-medium text-slate-700 mb-2">Date</label>
-                    <input 
-                        type="date" 
-                        id="date" 
-                        name="date" 
-                        required
+                    <input
+                        type="date" id="date" name="date" required
                         class="w-full px-4 py-3.5 text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/20 transition-all"
                         aria-label="Transaction date"
                     >
                 </div>
 
-                <!-- Submit Button -->
-                <button 
-                    type="submit"
-                    id="submit-btn"
-                    class="w-full btn-press bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3.5 rounded-xl transition-colors mt-2"
-                >
+                <button type="submit" id="submit-btn" class="w-full btn-press bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3.5 rounded-xl transition-colors mt-2">
                     Add Transaction
                 </button>
             </form>
@@ -431,45 +616,139 @@
     </div>
 
     <!-- Delete Confirmation Modal -->
-    <div id="delete-modal" class="fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
-        <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 modal-enter max-w-md">
+    <div id="delete-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 modal-enter max-w-md mx-auto">
             <h3 id="delete-modal-title" class="text-lg font-semibold text-slate-900 mb-2">Delete Transaction?</h3>
             <p class="text-slate-600 mb-6">This action cannot be undone. Are you sure you want to delete this transaction?</p>
             <div class="flex gap-3">
-                <button 
-                    id="cancel-delete"
-                    class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors"
-                >
-                    Cancel
-                </button>
-                <button 
-                    id="confirm-delete"
-                    class="flex-1 px-4 py-3 bg-expense-600 hover:bg-expense-700 text-white font-medium rounded-xl transition-colors"
-                >
-                    Delete
-                </button>
+                <button id="cancel-delete" class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors">Cancel</button>
+                <button id="confirm-delete" class="flex-1 px-4 py-3 bg-expense-600 hover:bg-expense-700 text-white font-medium rounded-xl transition-colors">Delete</button>
             </div>
         </div>
     </div>
 
     <!-- Reset Confirmation Modal -->
-    <div id="reset-modal" class="fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
-        <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 modal-enter max-w-md">
+    <div id="reset-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+        <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 modal-enter max-w-md mx-auto">
             <h3 id="reset-modal-title" class="text-lg font-semibold text-slate-900 mb-2">Reset All Data?</h3>
             <p class="text-slate-600 mb-6">This will permanently delete all your transactions. This action cannot be undone.</p>
             <div class="flex gap-3">
-                <button 
-                    id="cancel-reset"
-                    class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors"
-                >
-                    Cancel
+                <button id="cancel-reset" class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors">Cancel</button>
+                <button id="confirm-reset" class="flex-1 px-4 py-3 bg-expense-600 hover:bg-expense-700 text-white font-medium rounded-xl transition-colors">Reset Everything</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div id="budget-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
+        <div class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-4 md:p-6 modal-enter">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="budget-modal-title" class="text-xl font-bold text-slate-900">Monthly Budget</h2>
+                <button id="close-budget" type="button" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center" aria-label="Close">
+                    <i data-lucide="x" class="w-5 h-5 text-slate-600"></i>
                 </button>
-                <button 
-                    id="confirm-reset"
-                    class="flex-1 px-4 py-3 bg-expense-600 hover:bg-expense-700 text-white font-medium rounded-xl transition-colors"
-                >
-                    Reset Everything
+            </div>
+            <form id="budget-form" class="space-y-4">
+                <div>
+                    <label for="budget-input" class="block text-sm font-medium text-slate-700 mb-2">Spending limit per month (<span data-currency-symbol>₹</span>)</label>
+                    <div class="relative">
+                        <span data-currency-symbol class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg font-semibold">₹</span>
+                        <input
+                            type="number" id="budget-input" min="1" step="1" inputmode="numeric" placeholder="e.g. 20000"
+                            class="w-full pl-8 pr-4 py-3.5 text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white transition-all"
+                        >
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Progress is calculated from this calendar month's expenses.</p>
+                </div>
+                <div class="flex gap-3">
+                    <button id="budget-remove" type="button" class="hidden flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-expense-600 font-medium rounded-xl">Remove</button>
+                    <button type="submit" class="flex-1 btn-press bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-xl">Save Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-4 md:p-6 modal-enter max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="settings-title" class="text-xl font-bold text-slate-900">Settings</h2>
+                <button id="close-settings" type="button" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center" aria-label="Close settings">
+                    <i data-lucide="x" class="w-5 h-5 text-slate-600"></i>
                 </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="rounded-2xl border border-slate-200 p-4">
+                    <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="coins" class="w-4 h-4 text-primary-600"></i> Currency</h3>
+                    <select id="currency-select" class="w-full mt-3 px-3 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl" aria-label="Currency"></select>
+                    <div id="custom-currency-wrap" class="hidden mt-2">
+                        <input id="custom-currency-input" type="text" maxlength="4" autocomplete="off" placeholder="Your symbol, e.g. Rs or ৳"
+                            class="w-full px-3 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl" aria-label="Custom currency symbol">
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2">Applies to the whole app, CSV and PDF. Only the symbol changes, amounts are not converted.</p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 p-4">
+                    <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-primary-600"></i> PIN Lock</h3>
+                    <p id="pin-status" class="text-sm text-slate-500 mt-1">PIN lock is off.</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button id="pin-set-btn" type="button" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl">Set PIN</button>
+                        <button id="pin-change-btn" type="button" class="hidden px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">Change PIN</button>
+                        <button id="pin-disable-btn" type="button" class="hidden px-4 py-2 bg-slate-100 hover:bg-slate-200 text-expense-600 text-sm font-medium rounded-xl">Turn off</button>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 p-4">
+                    <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="database-backup" class="w-4 h-4 text-primary-600"></i> Backup</h3>
+                    <p id="last-backup-text" class="text-sm text-slate-500 mt-1">No backup yet.</p>
+                    <p class="text-xs text-slate-400 mt-1">You will be reminded every 15 days.</p>
+                    <button id="settings-backup-btn" type="button" class="mt-3 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl">Backup now (JSON)</button>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 p-4">
+                    <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-primary-600"></i> Privacy</h3>
+                    <p class="text-sm text-slate-500 mt-1">Everything stays on this device. No internet, account or server is used.</p>
+                    <a href="privacy.html" class="inline-block mt-2 text-sm font-medium text-primary-600 underline">Privacy Policy</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIN Setup / Change / Disable Modal -->
+    <div id="pin-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+        <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 modal-enter max-w-md mx-auto">
+            <h3 id="pin-modal-title" class="text-lg font-semibold text-slate-900 mb-4">Set PIN</h3>
+            <form id="pin-form" class="space-y-3" autocomplete="off">
+                <div id="pin-current-wrap" class="hidden">
+                    <label for="pin-current" class="block text-sm font-medium text-slate-700 mb-1">Current PIN</label>
+                    <input id="pin-current" class="pin-input w-full px-4 py-3 text-lg bg-slate-50 border border-slate-200 rounded-xl" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off">
+                </div>
+                <div id="pin-new-wrap">
+                    <label for="pin-new" class="block text-sm font-medium text-slate-700 mb-1">New 4-digit PIN</label>
+                    <input id="pin-new" class="pin-input w-full px-4 py-3 text-lg bg-slate-50 border border-slate-200 rounded-xl" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off">
+                </div>
+                <div id="pin-confirm-wrap">
+                    <label for="pin-confirm" class="block text-sm font-medium text-slate-700 mb-1">Confirm PIN</label>
+                    <input id="pin-confirm" class="pin-input w-full px-4 py-3 text-lg bg-slate-50 border border-slate-200 rounded-xl" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off">
+                </div>
+                <p class="text-xs text-slate-500">If you forget the PIN, the only way in is to erase app data, so keep a JSON backup.</p>
+                <div class="flex gap-3 pt-2">
+                    <button id="cancel-pin" type="button" class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl">Cancel</button>
+                    <button id="pin-submit" type="submit" class="flex-1 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl">Save PIN</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot PIN (erase) Modal -->
+    <div id="forgot-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" style="z-index:110" role="dialog" aria-modal="true" aria-labelledby="forgot-title">
+        <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 modal-enter max-w-md mx-auto">
+            <h3 id="forgot-title" class="text-lg font-semibold text-slate-900 mb-2">Forgot PIN?</h3>
+            <p class="text-slate-600 mb-6">The PIN cannot be recovered. You can erase ALL app data (transactions, budget and PIN) and start fresh. You can then restore from a JSON backup if you have one.</p>
+            <div class="flex gap-3">
+                <button id="cancel-forgot" class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl">Cancel</button>
+                <button id="confirm-forgot" class="flex-1 px-4 py-3 bg-expense-600 hover:bg-expense-700 text-white font-medium rounded-xl">Erase Everything</button>
             </div>
         </div>
     </div>
@@ -478,8 +757,39 @@
         // ============================================
         // CONFIGURATION & CONSTANTS
         // ============================================
-        const STORAGE_KEY = 'finance-tracker-data';
-        const CURRENCY_SYMBOL = '₹';
+        const LEGACY_STORAGE_KEY = 'finance-tracker-data';       // old localStorage key (migrated once)
+        const LEGACY_BACKUP_KEY = 'finance-tracker-data.bak';    // safety copy kept after migration
+        const LS_META_KEY = 'finance-tracker-meta';              // only used if IndexedDB is unavailable
+        const DB_NAME = 'finance-tracker-db';
+        const DB_VERSION = 1;
+        const STORE_TX = 'transactions';
+        const STORE_META = 'meta';
+
+        const BACKUP_INTERVAL_DAYS = 15;
+        const BACKUP_SNOOZE_DAYS = 3;
+        const DAY_MS = 86400000;
+        const PIN_RELOCK_MS = 30000;      // re-lock if app was in background longer than this
+        const MAX_PIN_ATTEMPTS = 5;
+        const LOCKOUT_MS = 30000;
+        const BUDGET_WARN_PCT = 80;
+
+        const PERIOD_LABELS = {
+            today: 'Today',
+            month: 'This Month',
+            last: 'Last Month',
+            year: 'This Year',
+            all: 'All Time'
+        };
+
+        const CURRENCIES = {
+            INR: { symbol: '₹', label: '₹  INR - Indian Rupee', locale: 'en-IN' },
+            USD: { symbol: '$', label: '$  USD - US Dollar', locale: 'en-US' },
+            EUR: { symbol: '€', label: '€  EUR - Euro', locale: 'en-US' },
+            GBP: { symbol: '£', label: '£  GBP - Pound Sterling', locale: 'en-US' },
+            AED: { symbol: 'AED', label: 'AED - UAE Dirham', locale: 'en-US' },
+            JPY: { symbol: '¥', label: '¥  JPY - Yen / Yuan', locale: 'en-US' },
+            CUSTOM: { symbol: '', label: 'Custom symbol...', locale: 'en-US' }
+        };
 
         const EXPENSE_CATEGORIES = [
             { id: 'food', name: 'Food & Dining', icon: 'utensils', color: 'category-food' },
@@ -500,259 +810,1063 @@
             { id: 'other-income', name: 'Other', icon: 'more-horizontal', color: 'category-other-income' },
         ];
 
-        const CHART_COLORS = [
-            '#ef4444', '#f97316', '#f59e0b', '#eab308',
-            '#84cc16', '#22c55e', '#10b981', '#14b8a6',
-            '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1',
-            '#8b5cf6', '#a855f7', '#d946ef', '#ec4899'
+        // Every built-in expense category has its own fixed, clearly different colour.
+        const FIXED_CATEGORY_COLORS = {
+            food: '#f97316',
+            transport: '#2563eb',
+            shopping: '#ec4899',
+            bills: '#14b8a6',
+            health: '#ef4444',
+            entertainment: '#a855f7',
+            education: '#eab308',
+            other: '#64748b'
+        };
+
+        // Custom categories get the next unused colour from this pool (then generated hues). Saved, so it never changes.
+        const CUSTOM_COLOR_POOL = [
+            '#84cc16', '#16a34a', '#0891b2', '#92400e', '#c026d3', '#1e3a8a', '#9f1239',
+            '#4d7c0f', '#38bdf8', '#5b21b6', '#a16207', '#6ee7b7', '#fb7185', '#334155'
         ];
 
+        const DEFAULT_SETTINGS = {
+            monthlyBudget: 0,
+            theme: null,
+            currency: 'INR',
+            customCurrencySymbol: '',
+            customCategoryColors: {},
+            pinHash: null,
+            pinSalt: null,
+            failCount: 0,
+            lockUntil: 0,
+            lastBackupAt: null,
+            backupSnoozeUntil: 0,
+            migratedFromLS: false
+        };
+
         // ============================================
-        // STATE MANAGEMENT
+        // STATE
         // ============================================
         let transactions = [];
+        let settings = { ...DEFAULT_SETTINGS };
         let expenseChart = null;
         let transactionToDelete = null;
+        let searchQuery = '';
+        let appRendered = false;
+        let isLocked = false;
+        let hiddenAt = 0;
+        let pinEntry = '';
+        let pinMode = null;
+        let lockTicker = null;
+        let searchTimer = null;
+        let view = { period: 'month', day: null };   // always opens on "This Month"
+        let chartEntries = [];
+
+        const $ = (id) => document.getElementById(id);
+
+        // ============================================
+        // STORAGE LAYER (IndexedDB, with localStorage fallback)
+        // ============================================
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+                let req;
+                try { req = indexedDB.open(DB_NAME, DB_VERSION); } catch (e) { return reject(e); }
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(STORE_TX)) db.createObjectStore(STORE_TX, { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META, { keyPath: 'key' });
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+                req.onblocked = () => reject(new Error('IndexedDB blocked'));
+            });
+        }
+
+        const Store = {
+            mode: 'idb',
+            db: null,
+
+            async init() {
+                try {
+                    this.db = await openDB();
+                    this.db.onversionchange = () => this.db.close();
+                } catch (e) {
+                    console.warn('IndexedDB not available, using localStorage fallback:', e);
+                    this.mode = 'ls';
+                }
+            },
+
+            _run(storeName, mode, work) {
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction(storeName, mode);
+                    let result;
+                    tx.oncomplete = () => resolve(result);
+                    tx.onerror = () => reject(tx.error);
+                    tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
+                    work(tx.objectStore(storeName), (v) => { result = v; });
+                });
+            },
+
+            // ---- transactions
+            async loadAll() {
+                if (this.mode === 'ls') return readLSArray();
+                return (await this._run(STORE_TX, 'readonly', (s, set) => {
+                    const r = s.getAll();
+                    r.onsuccess = () => set(r.result || []);
+                })) || [];
+            },
+            async putMany(list) {
+                if (!list.length) return;
+                if (this.mode === 'ls') {
+                    const map = new Map(readLSArray().map(t => [t.id, t]));
+                    list.forEach(t => map.set(t.id, t));
+                    localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify([...map.values()]));
+                    return;
+                }
+                await this._run(STORE_TX, 'readwrite', (s) => { list.forEach(t => s.put(t)); });
+            },
+            async remove(id) {
+                if (this.mode === 'ls') {
+                    localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(readLSArray().filter(t => t.id !== id)));
+                    return;
+                }
+                await this._run(STORE_TX, 'readwrite', (s) => { s.delete(id); });
+            },
+            async clear() {
+                if (this.mode === 'ls') { localStorage.removeItem(LEGACY_STORAGE_KEY); return; }
+                await this._run(STORE_TX, 'readwrite', (s) => { s.clear(); });
+            },
+
+            // ---- settings (key/value)
+            async loadMeta() {
+                if (this.mode === 'ls') return readLSMeta();
+                const rows = (await this._run(STORE_META, 'readonly', (s, set) => {
+                    const r = s.getAll();
+                    r.onsuccess = () => set(r.result || []);
+                })) || [];
+                const out = {};
+                rows.forEach(r => { out[r.key] = r.value; });
+                return out;
+            },
+            async setMeta(key, value) {
+                if (this.mode === 'ls') {
+                    const m = readLSMeta(); m[key] = value;
+                    localStorage.setItem(LS_META_KEY, JSON.stringify(m));
+                    return;
+                }
+                await this._run(STORE_META, 'readwrite', (s) => { s.put({ key, value }); });
+            },
+            async clearMeta() {
+                if (this.mode === 'ls') { localStorage.removeItem(LS_META_KEY); return; }
+                await this._run(STORE_META, 'readwrite', (s) => { s.clear(); });
+            }
+        };
+
+        function readLSArray() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+        function readLSMeta() {
+            try { return JSON.parse(localStorage.getItem(LS_META_KEY) || '{}') || {}; } catch (e) { return {}; }
+        }
+
+        async function loadSettings() {
+            const stored = await Store.loadMeta();
+            settings = { ...DEFAULT_SETTINGS, ...stored };
+        }
+
+        function saveSetting(key, value) {
+            settings[key] = value;
+            return Store.setMeta(key, value).catch((e) => {
+                console.error('Failed to save setting', key, e);
+                showToast('Failed to save settings', 'error');
+            });
+        }
+
+        async function persistTransactions(list) {
+            try {
+                await Store.putMany(list);
+                return true;
+            } catch (e) {
+                console.error('Failed to save transactions:', e);
+                showToast('Failed to save data', 'error');
+                return false;
+            }
+        }
+
+        // ---- validation helper used by migration and import
+        function normalizeTransaction(t) {
+            if (!t || typeof t !== 'object') return null;
+            const amount = Number(t.amount);
+            const type = t.type;
+            if ((type !== 'income' && type !== 'expense') || !isFinite(amount) || amount <= 0) return null;
+            const id = (t.id === undefined || t.id === null || t.id === '') ? generateId() : String(t.id);
+            const date = typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t.date) ? t.date.slice(0, 10) : null;
+            if (!date) return null;
+            const category = typeof t.category === 'string' && t.category
+                ? t.category
+                : (type === 'expense' ? 'other' : 'other-income');
+            const out = {
+                id, type, amount, category, date,
+                description: typeof t.description === 'string' ? t.description.slice(0, 100) : ''
+            };
+            if (t.createdAt) out.createdAt = t.createdAt;
+            if (t.updatedAt) out.updatedAt = t.updatedAt;
+            const custom = cleanCustomName(t.customCategory);
+            if (custom && (category === 'other' || category === 'other-income')) out.customCategory = custom;
+            return out;
+        }
+
+        // One-time migration: localStorage -> IndexedDB
+        async function migrateFromLocalStorage() {
+            if (Store.mode !== 'idb' || settings.migratedFromLS) return 0;
+            let migrated = 0;
+            try {
+                const raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length) {
+                        const valid = parsed.map(normalizeTransaction).filter(Boolean);
+                        const existing = await Store.loadAll();
+                        const have = new Set(existing.map(t => t.id));
+                        await Store.putMany(valid.filter(t => !have.has(t.id)));
+
+                        // verify before touching the old copy
+                        const afterIds = new Set((await Store.loadAll()).map(t => t.id));
+                        if (!valid.every(t => afterIds.has(t.id))) throw new Error('Migration verification failed');
+
+                        localStorage.setItem(LEGACY_BACKUP_KEY, raw);   // keep a safety copy
+                        localStorage.removeItem(LEGACY_STORAGE_KEY);
+                        migrated = valid.length;
+                    }
+                }
+                await saveSetting('migratedFromLS', true);
+            } catch (e) {
+                // Old data stays untouched; migration is retried on next launch.
+                console.error('Migration failed:', e);
+            }
+            return migrated;
+        }
 
         // ============================================
         // UTILITY FUNCTIONS
         // ============================================
-        function formatCurrency(amount) {
-            return new Intl.NumberFormat('en-IN', {
-                style: 'currency',
-                currency: 'INR',
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, (c) => (
+                { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+            ));
+        }
+
+        function cleanCustomName(v) {
+            return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 30);
+        }
+
+        function cleanSymbol(v) {
+            return String(v == null ? '' : v).trim().slice(0, 4);
+        }
+
+        function getCurrencySymbol() {
+            if (settings.currency === 'CUSTOM') return cleanSymbol(settings.customCurrencySymbol) || '¤';
+            return (CURRENCIES[settings.currency] || CURRENCIES.INR).symbol;
+        }
+
+        function getCurrencyCode() {
+            return CURRENCIES[settings.currency] && settings.currency !== 'CUSTOM' ? settings.currency : 'CUSTOM';
+        }
+
+        function getNumberLocale() {
+            return (CURRENCIES[settings.currency] || CURRENCIES.INR).locale;
+        }
+
+        function formatNumber(n) {
+            return new Intl.NumberFormat(getNumberLocale(), {
                 minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-            }).format(amount);
+                maximumFractionDigits: 2
+            }).format(n);
+        }
+
+        function formatCurrency(amount) {
+            const sym = getCurrencySymbol();
+            const gap = sym.length > 1 ? '\u00A0' : '';
+            return `${amount < 0 ? '-' : ''}${sym}${gap}${formatNumber(Math.abs(amount))}`;
         }
 
         function formatCurrencyCompact(amount) {
-            if (amount >= 10000000) {
-                return `₹${(amount / 10000000).toFixed(1)}Cr`;
+            const sym = getCurrencySymbol();
+            const gap = sym.length > 1 ? '\u00A0' : '';
+            const out = (v, suffix) => `${sym}${gap}${v.toFixed(1)}${suffix}`;
+            if (getNumberLocale() === 'en-IN') {
+                if (amount >= 10000000) return out(amount / 10000000, 'Cr');
+                if (amount >= 100000) return out(amount / 100000, 'L');
+            } else {
+                if (amount >= 1000000000) return out(amount / 1000000000, 'B');
+                if (amount >= 1000000) return out(amount / 1000000, 'M');
             }
-            if (amount >= 100000) {
-                return `₹${(amount / 100000).toFixed(1)}L`;
-            }
-            if (amount >= 1000) {
-                return `₹${(amount / 1000).toFixed(1)}K`;
-            }
+            if (amount >= 1000) return out(amount / 1000, 'K');
             return formatCurrency(amount);
         }
 
-        function generateId() {
-            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        function buildCurrencySelect() {
+            $('currency-select').innerHTML = Object.entries(CURRENCIES)
+                .map(([code, c]) => `<option value="${code}">${escapeHtml(c.label)}</option>`).join('');
         }
 
+        // Updates every static currency symbol + input padding
+        function applyCurrencyUI() {
+            const sym = getCurrencySymbol();
+            document.querySelectorAll('[data-currency-symbol]').forEach((el) => { el.textContent = sym; });
+            const pad = `calc(1.15rem + ${(sym.length * 0.68).toFixed(2)}em)`;
+            $('amount').style.paddingLeft = pad;
+            $('budget-input').style.paddingLeft = pad;
+        }
+
+        function handleCurrencyChange(e) {
+            const code = CURRENCIES[e.target.value] ? e.target.value : 'INR';
+            saveSetting('currency', code);
+            $('custom-currency-wrap').classList.toggle('hidden', code !== 'CUSTOM');
+            if (code === 'CUSTOM') setTimeout(() => $('custom-currency-input').focus(), 50);
+            renderAll();
+        }
+
+        function handleCustomSymbolInput(e) {
+            saveSetting('customCurrencySymbol', cleanSymbol(e.target.value));
+            renderAll();
+        }
+
+        function round2(n) { return Math.round(n * 100) / 100; }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        }
+
+        function pad2(n) { return String(n).padStart(2, '0'); }
+
         function getTodayDateString() {
-            const today = new Date();
-            const year = today.getFullYear();
-            const month = String(today.getMonth() + 1).padStart(2, '0');
-            const day = String(today.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            const d = new Date();
+            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        }
+
+        function monthKey(year, monthIndex) {
+            return `${year}-${pad2(monthIndex + 1)}`;
+        }
+
+        function parseLocalDate(str) {
+            const [y, m, d] = str.split('-').map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+        }
+
+        function formatDisplayDate(str) {
+            return parseLocalDate(str).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
         }
 
         function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
+            const container = $('toast-container');
             const toast = document.createElement('div');
             toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-white font-medium flex items-center gap-2 max-w-xs ${
-                type === 'success' ? 'bg-primary-600' : 
+                type === 'success' ? 'bg-primary-600' :
                 type === 'error' ? 'bg-expense-600' : 'bg-slate-700'
             }`;
-            toast.innerHTML = `
-                <i data-lucide="${type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'info'}" class="w-5 h-5"></i>
-                <span>${message}</span>
-            `;
+            const icon = document.createElement('i');
+            icon.setAttribute('data-lucide', type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'info');
+            icon.className = 'w-5 h-5 shrink-0';
+            const text = document.createElement('span');
+            text.textContent = message;
+            toast.appendChild(icon);
+            toast.appendChild(text);
             container.appendChild(toast);
             lucide.createIcons();
-            
+
             setTimeout(() => {
                 toast.classList.add('toast-exit');
                 toast.classList.remove('toast-enter');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
         function vibrate(pattern = [10]) {
-            if (navigator.vibrate) {
-                navigator.vibrate(pattern);
-            }
+            if (navigator.vibrate) navigator.vibrate(pattern);
         }
 
-        // ============================================
-        // STORAGE FUNCTIONS
-        // ============================================
-        function loadTransactions() {
-            try {
-                const data = localStorage.getItem(STORAGE_KEY);
-                if (data) {
-                    transactions = JSON.parse(data);
+        // Shrink amount text until it fits its card (never cut off)
+        function fitAmounts() {
+            document.querySelectorAll('.stat-amount').forEach((el) => {
+                el.style.fontSize = '';
+                let size = parseFloat(getComputedStyle(el).fontSize);
+                let guard = 50;
+                while (el.scrollWidth > el.clientWidth + 0.5 && size > 9 && guard-- > 0) {
+                    size -= 0.5;
+                    el.style.fontSize = size + 'px';
                 }
-            } catch (e) {
-                console.error('Failed to load transactions:', e);
-                transactions = [];
-            }
+            });
         }
 
-        function saveTransactions() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-            } catch (e) {
-                console.error('Failed to save transactions:', e);
-                showToast('Failed to save data', 'error');
+        // ============================================
+        // OVERLAY HELPERS
+        // ============================================
+        function showOverlay(id) {
+            $(id).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function hideOverlay(id) {
+            $(id).classList.add('hidden');
+            if (!document.querySelector('.overlay:not(.hidden)')) document.body.style.overflow = '';
+        }
+        function closeAllOverlays() {
+            document.querySelectorAll('.overlay').forEach((el) => el.classList.add('hidden'));
+            document.body.style.overflow = '';
+            transactionToDelete = null;
+        }
+
+        // ============================================
+        // THEME (Dark mode)
+        // ============================================
+        function currentTheme() {
+            return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f172a' : '#16a34a');
+            try { localStorage.setItem('ft-theme', theme); } catch (e) { /* ignore */ }
+        }
+
+        function toggleTheme() {
+            const next = currentTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            saveSetting('theme', next);
+            if (appRendered) updateChart();
+            vibrate([10]);
+        }
+
+        // ============================================
+        // PERIOD FILTER
+        // ============================================
+        function lastDayOfMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+
+        function getPeriodRange(period = view.period, day = view.day) {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = now.getMonth();
+            const monthName = (yy, mm) => new Date(yy, mm, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+
+            if (period === 'today') {
+                const t = getTodayDateString();
+                return { start: t, end: t, label: formatDisplayDate(t), tag: t, short: 'Today' };
             }
+            if (period === 'day' && day) {
+                return { start: day, end: day, label: formatDisplayDate(day), tag: day, short: formatDisplayDate(day) };
+            }
+            if (period === 'month') {
+                const k = monthKey(y, m);
+                return { start: `${k}-01`, end: `${k}-${pad2(lastDayOfMonth(y, m))}`, label: monthName(y, m), tag: k, short: 'This Month' };
+            }
+            if (period === 'last') {
+                const d = new Date(y, m - 1, 1);
+                const ly = d.getFullYear();
+                const lm = d.getMonth();
+                const k = monthKey(ly, lm);
+                return { start: `${k}-01`, end: `${k}-${pad2(lastDayOfMonth(ly, lm))}`, label: monthName(ly, lm), tag: k, short: 'Last Month' };
+            }
+            if (period === 'year') {
+                return { start: `${y}-01-01`, end: `${y}-12-31`, label: `Year ${y}`, tag: String(y), short: 'This Year' };
+            }
+            return { start: null, end: null, label: 'All Time', tag: 'all', short: 'All Time' };
+        }
+
+        function inRange(t, r) {
+            return (!r.start || t.date >= r.start) && (!r.end || t.date <= r.end);
+        }
+
+        function getPeriodTransactions() {
+            const r = getPeriodRange();
+            return transactions.filter(t => inRange(t, r));
+        }
+
+        function isFilterActive() { return view.period !== 'all'; }
+
+        function refreshPeriodViews() {
+            updatePeriodUI();
+            updateSummaryCards();
+            updateChart();
+            renderTransactions();
+        }
+
+        function setPeriod(period) {
+            if (!PERIOD_LABELS[period]) period = 'month';
+            view = { period, day: null };
+            refreshPeriodViews();
+        }
+
+        function setDay(dateStr) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) { setPeriod('month'); return; }
+            view = { period: 'day', day: dateStr };
+            refreshPeriodViews();
+        }
+
+        function updatePeriodUI() {
+            document.querySelectorAll('#period-tabs button').forEach((b) => {
+                const active = b.dataset.period === view.period;
+                b.classList.toggle('active', active);
+                b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            const dayActive = view.period === 'day' && !!view.day;
+            $('day-picker-btn').classList.toggle('active', dayActive);
+            $('history-day-btn').classList.toggle('active', dayActive);
+            $('day-picker').value = dayActive ? view.day : '';
+            $('history-day-picker').value = dayActive ? view.day : '';
+            $('day-chip-wrap').classList.toggle('hidden', !dayActive);
+            if (dayActive) {
+                const label = formatDisplayDate(view.day);
+                $('day-chip-text').textContent = label;
+                $('history-period').querySelector('option[value="day"]').textContent = label;
+            }
+            $('history-period').value = view.period;
+            $('chart-period').textContent = getPeriodRange().short;
         }
 
         // ============================================
         // BACKUP & EXPORT FUNCTIONS
         // ============================================
-        function exportJSON() {
+        function base64ToBlob(b64, mime) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new Blob([bytes], { type: mime });
+        }
+
+        // Saves a file (text, or base64 when opts.base64 is set, e.g. PDF). On Android (Capacitor) it uses
+        // Filesystem + Share when those plugins are installed; in a browser it uses a normal download.
+        async function saveFile(filename, content, mime, opts = {}) {
+            const cap = window.Capacitor;
+            const native = !!(cap && cap.getPlatform && cap.getPlatform() !== 'web');
+            const plugins = (cap && cap.Plugins) || {};
+
+            if (native && plugins.Filesystem && plugins.Share) {
+                try {
+                    const written = await plugins.Filesystem.writeFile({
+                        path: filename, data: content, directory: 'CACHE',
+                        ...(opts.base64 ? {} : { encoding: 'utf8' })
+                    });
+                    await plugins.Share.share({ title: filename, url: written.uri, dialogTitle: 'Save or share file' });
+                    return true;
+                } catch (e) {
+                    const msg = String((e && e.message) || e);
+                    if (/cancel/i.test(msg)) return false;
+                    console.error('Native save failed, trying browser download:', e);
+                }
+            } else if (native) {
+                showToast('If the file does not save, install @capacitor/filesystem and @capacitor/share', 'info');
+            }
+
+            try {
+                const blob = opts.base64 ? base64ToBlob(content, mime) : new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                return !native;     // on native without plugins we cannot confirm the save
+            } catch (e) {
+                console.error('Download failed:', e);
+                return false;
+            }
+        }
+
+        async function exportJSON() {
             if (transactions.length === 0) {
                 showToast('No transactions to export', 'error');
-                return;
+                return false;
             }
-            
+
             const backup = {
-                version: 1,
+                version: 2,
+                app: 'finance-tracker',
                 exportedAt: new Date().toISOString(),
                 transactionCount: transactions.length,
+                settings: {
+                    monthlyBudget: settings.monthlyBudget || 0,
+                    currency: settings.currency,
+                    customCurrencySymbol: settings.customCurrencySymbol || ''
+                },
                 transactions: transactions
             };
-            
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `finance-backup-${new Date().toISOString().split('T')[0]}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            
-            showToast('Backup exported successfully', 'success');
-            vibrate([30]);
+
+            const ok = await saveFile(
+                `finance-backup-${getTodayDateString()}.json`,
+                JSON.stringify(backup, null, 2),
+                'application/json'
+            );
+
+            if (ok) {
+                await saveSetting('lastBackupAt', Date.now());
+                await saveSetting('backupSnoozeUntil', 0);
+                updateBackupBanner();
+                updateSettingsUI();
+                showToast('Backup exported successfully', 'success');
+                vibrate([30]);
+            }
+            return ok;
         }
 
         function importJSON(file) {
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function (e) {
                 try {
                     const backup = JSON.parse(e.target.result);
-                    
-                    // Validate backup structure
-                    if (!backup.transactions || !Array.isArray(backup.transactions)) {
+
+                    if (!backup || !Array.isArray(backup.transactions)) {
                         throw new Error('Invalid backup format');
                     }
-                    
-                    // Validate each transaction
-                    const validTransactions = backup.transactions.filter(t => 
-                        t && typeof t.id === 'string' && 
-                        (t.type === 'income' || t.type === 'expense') &&
-                        typeof t.amount === 'number' && t.amount > 0 &&
-                        typeof t.category === 'string' &&
-                        typeof t.date === 'string'
-                    );
-                    
-                    if (validTransactions.length === 0) {
+
+                    const valid = backup.transactions.map(normalizeTransaction).filter(Boolean);
+                    if (valid.length === 0) {
                         showToast('No valid transactions found in backup', 'error');
                         return;
                     }
-                    
-                    // Check for duplicates by ID
+
                     const existingIds = new Set(transactions.map(t => t.id));
-                    const newTransactions = validTransactions.filter(t => !existingIds.has(t.id));
-                    const duplicateCount = validTransactions.length - newTransactions.length;
-                    
-                    transactions = [...transactions, ...newTransactions];
-                    saveTransactions();
-                    updateSummaryCards();
-                    updateChart();
-                    renderTransactions();
-                    
-                    let message = `Imported ${newTransactions.length} transaction${newTransactions.length !== 1 ? 's' : ''}`;
+                    const fresh = valid.filter(t => !existingIds.has(t.id));
+                    const duplicateCount = valid.length - fresh.length;
+                    const wasEmpty = transactions.length === 0;
+
+                    if (fresh.length && !(await persistTransactions(fresh))) return;
+                    transactions = [...transactions, ...fresh];
+
+                    const importedBudget = backup.settings && Number(backup.settings.monthlyBudget);
+                    if (importedBudget > 0 && !settings.monthlyBudget) {
+                        await saveSetting('monthlyBudget', importedBudget);
+                    }
+                    const importedCurrency = backup.settings && backup.settings.currency;
+                    if (wasEmpty && importedCurrency && CURRENCIES[importedCurrency]) {
+                        await saveSetting('currency', importedCurrency);
+                        if (importedCurrency === 'CUSTOM') {
+                            await saveSetting('customCurrencySymbol', cleanSymbol(backup.settings.customCurrencySymbol));
+                        }
+                    }
+
+                    renderAll();
+
+                    let message = `Imported ${fresh.length} transaction${fresh.length !== 1 ? 's' : ''}`;
                     if (duplicateCount > 0) {
                         message += ` (${duplicateCount} duplicate${duplicateCount !== 1 ? 's' : ''} skipped)`;
                     }
                     showToast(message, 'success');
                     vibrate([30, 20, 30]);
-                    
                 } catch (err) {
                     console.error('Import failed:', err);
                     showToast('Failed to import: Invalid file format', 'error');
                     vibrate([50, 50, 50]);
                 }
-                
-                // Reset file input
-                document.getElementById('import-file-input').value = '';
+                $('import-file-input').value = '';
             };
             reader.readAsText(file);
         }
 
-        function downloadCSV() {
+        function csvCell(value) {
+            let s = String(value ?? '');
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;      // avoid spreadsheet formula injection
+            return `"${s.replace(/"/g, '""')}"`;
+        }
+
+        async function downloadCSV() {
             if (transactions.length === 0) {
                 showToast('No transactions to export', 'error');
                 return;
             }
-            
-            // Sort by date descending
-            const sorted = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
-            
-            // CSV headers
-            const headers = ['Date', 'Type', 'Category', 'Amount (₹)', 'Description'];
-            
-            // CSV rows
+
+            const sorted = [...transactions].sort((a, b) => b.date.localeCompare(a.date));
+            const headers = ['Date', 'Type', 'Category', `Amount (${getCurrencySymbol()})`, 'Description'];
             const rows = sorted.map(t => {
-                const categoryInfo = getCategoryInfo(t.category, t.type);
+                const info = getTxCategoryInfo(t);
                 return [
                     t.date,
                     t.type.charAt(0).toUpperCase() + t.type.slice(1),
-                    categoryInfo.name,
+                    csvCell(info.name),
                     t.amount.toFixed(2),
-                    `"${(t.description || '').replace(/"/g, '""')}"`
+                    csvCell(t.description || '')
                 ].join(',');
             });
-            
-            const csvContent = [headers.join(','), ...rows].join('\n');
-            
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `finance-transactions-${new Date().toISOString().split('T')[0]}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            
-            showToast('CSV downloaded successfully', 'success');
-            vibrate([30]);
+
+            const csvContent = '\ufeff' + [headers.join(','), ...rows].join('\n');
+            const ok = await saveFile(`finance-transactions-${getTodayDateString()}.csv`, csvContent, 'text/csv;charset=utf-8;');
+            if (ok) {
+                showToast('CSV downloaded successfully', 'success');
+                vibrate([30]);
+            }
+        }
+
+        // ============================================
+        // PDF STATEMENT (jsPDF from vendor/, loaded only when needed - 100% offline)
+        // ============================================
+        // Plain Latin text is written as real PDF text. Anything the built-in PDF fonts cannot draw
+        // (rupee sign, euro, Hindi, emoji...) is drawn through the canvas, so it always looks right.
+        const PDF_SCALE = 4;
+        const PDF_FONT_STACK = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif';
+        let jsPdfPromise = null;
+        let pdfMeasureCtx = null;
+
+        function loadJsPDF() {
+            if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+            if (!jsPdfPromise) {
+                jsPdfPromise = new Promise((resolve, reject) => {
+                    const el = document.createElement('script');
+                    el.src = 'vendor/jspdf.umd.min.js';
+                    el.onload = () => (window.jspdf && window.jspdf.jsPDF) ? resolve(window.jspdf.jsPDF) : reject(new Error('jsPDF not found'));
+                    el.onerror = () => reject(new Error('Could not load vendor/jspdf.umd.min.js'));
+                    document.head.appendChild(el);
+                }).catch((e) => { jsPdfPromise = null; throw e; });
+            }
+            return jsPdfPromise;
+        }
+
+        function pdfIsSafe(text) { return /^[\x20-\x7E\u00A0-\u00FF]*$/.test(text); }
+        function pdfCssFont(size, bold) { return `${bold ? 700 : 400} ${size * PDF_SCALE}px ${PDF_FONT_STACK}`; }
+
+        function pdfTextWidth(doc, text, size, bold) {
+            if (pdfIsSafe(text)) {
+                doc.setFont('helvetica', bold ? 'bold' : 'normal');
+                doc.setFontSize(size);
+                return doc.getTextWidth(text);
+            }
+            if (!pdfMeasureCtx) pdfMeasureCtx = document.createElement('canvas').getContext('2d');
+            pdfMeasureCtx.font = pdfCssFont(size, bold);
+            return pdfMeasureCtx.measureText(text).width / PDF_SCALE;
+        }
+
+        function pdfFit(doc, text, maxW, size, bold) {
+            text = String(text);
+            if (pdfTextWidth(doc, text, size, bold) <= maxW) return text;
+            const chars = Array.from(text);
+            while (chars.length > 1 && pdfTextWidth(doc, chars.join('') + '...', size, bold) > maxW) chars.pop();
+            return chars.join('') + '...';
+        }
+
+        function pdfWrap(doc, text, maxW, size, bold, maxLines) {
+            const lines = [];
+            let cur = '';
+            for (let word of String(text).split(/\s+/).filter(Boolean)) {
+                const trial = cur ? cur + ' ' + word : word;
+                if (pdfTextWidth(doc, trial, size, bold) <= maxW) { cur = trial; continue; }
+                if (cur) { lines.push(cur); cur = ''; }
+                while (pdfTextWidth(doc, word, size, bold) > maxW && Array.from(word).length > 1) {
+                    let head = '';
+                    for (const ch of Array.from(word)) {
+                        if (pdfTextWidth(doc, head + ch, size, bold) > maxW) break;
+                        head += ch;
+                    }
+                    if (!head) head = Array.from(word)[0];
+                    lines.push(head);
+                    word = Array.from(word).slice(Array.from(head).length).join('');
+                }
+                cur = word;
+            }
+            if (cur) lines.push(cur);
+            if (!lines.length) lines.push('');
+            if (lines.length > maxLines) {
+                const kept = lines.slice(0, maxLines);
+                kept[maxLines - 1] = pdfFit(doc, lines.slice(maxLines - 1).join(' '), maxW, size, bold);
+                return kept;
+            }
+            return lines;
+        }
+
+        function pdfDraw(doc, text, x, y, o = {}) {
+            text = String(text);
+            if (text === '') return 0;
+            const size = o.size || 9;
+            const bold = !!o.bold;
+            const color = o.color || [15, 23, 42];
+            const w = pdfTextWidth(doc, text, size, bold);
+            let px = x;
+            if (o.align === 'right') px = x - w;
+            else if (o.align === 'center') px = x - w / 2;
+
+            if (pdfIsSafe(text)) {
+                doc.setFont('helvetica', bold ? 'bold' : 'normal');
+                doc.setFontSize(size);
+                doc.setTextColor(color[0], color[1], color[2]);
+                doc.text(text, px, y);
+                return w;
+            }
+
+            const pad = 2;
+            const cw = Math.ceil((w + pad * 2) * PDF_SCALE);
+            const ch = Math.ceil(size * 1.6 * PDF_SCALE);
+            const c = document.createElement('canvas');
+            c.width = cw;
+            c.height = ch;
+            const g = c.getContext('2d');
+            g.font = pdfCssFont(size, bold);
+            g.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
+            g.textBaseline = 'alphabetic';
+            g.fillText(text, pad * PDF_SCALE, size * 1.2 * PDF_SCALE);
+            doc.addImage(c.toDataURL('image/png'), 'PNG', px - pad, y - size * 1.2, cw / PDF_SCALE, ch / PDF_SCALE, undefined, 'FAST');
+            return w;
+        }
+
+        const PDF_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        function pdfDate(str) {
+            const d = parseLocalDate(str);
+            return `${pad2(d.getDate())} ${PDF_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function buildStatementPDF(jsPDF, range, list) {
+            const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+            const PW = doc.internal.pageSize.getWidth();
+            const PH = doc.internal.pageSize.getHeight();
+            const M = 36;
+            const CW = PW - M * 2;
+            const INK = [15, 23, 42], MUTED = [100, 116, 139], GREEN = [22, 163, 74], RED = [220, 38, 38], LINE = [226, 232, 240];
+
+            const sym = getCurrencySymbol();
+            const code = getCurrencyCode() === 'CUSTOM' ? sym : getCurrencyCode();
+            const currencyLabel = code === sym ? code : `${code} (${sym})`;
+
+            // Chronological order like a bank statement, with a running balance
+            const rows = [...list].sort((a, b) =>
+                a.date.localeCompare(b.date) || String(a.createdAt || a.id).localeCompare(String(b.createdAt || b.id)));
+            const opening = range.start
+                ? round2(transactions.filter(t => t.date < range.start).reduce((sum, t) => sum + (t.type === 'income' ? t.amount : -t.amount), 0))
+                : 0;
+            const totals = calculateTotals(rows);
+            const closing = round2(opening + totals.balance);
+
+            // ---- header band
+            doc.setFillColor(22, 163, 74);
+            doc.rect(0, 0, PW, 74, 'F');
+            pdfDraw(doc, 'Finance Tracker', M, 36, { size: 20, bold: true, color: [255, 255, 255] });
+            pdfDraw(doc, 'Account Statement', M, 56, { size: 11, color: [220, 252, 231] });
+            const now = new Date();
+            pdfDraw(doc, `Generated ${pad2(now.getDate())} ${PDF_MONTHS[now.getMonth()]} ${now.getFullYear()}, ${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
+                PW - M, 36, { size: 8.5, color: [220, 252, 231], align: 'right' });
+
+            // ---- info row
+            let y = 100;
+            const colW = CW / 3;
+            [['Statement period', range.label], ['Currency', currencyLabel], ['Transactions', String(rows.length)]].forEach(([k, v], i) => {
+                pdfDraw(doc, k.toUpperCase(), M + colW * i, y, { size: 7.5, bold: true, color: MUTED });
+                pdfDraw(doc, pdfFit(doc, v, colW - 10, 11, true), M + colW * i, y + 15, { size: 11, bold: true });
+            });
+
+            // ---- summary boxes
+            y = 126;
+            const boxW = (CW - 30) / 4;
+            const boxH = 48;
+            [
+                ['Opening balance', opening, INK],
+                ['Total credits (income)', totals.income, GREEN],
+                ['Total debits (expenses)', totals.expenses, RED],
+                ['Closing balance', closing, INK]
+            ].forEach(([label, value, color], i) => {
+                const bx = M + i * (boxW + 10);
+                doc.setDrawColor(LINE[0], LINE[1], LINE[2]);
+                doc.setFillColor(248, 250, 252);
+                doc.roundedRect(bx, y, boxW, boxH, 6, 6, 'FD');
+                pdfDraw(doc, label, bx + 8, y + 15, { size: 7.5, color: MUTED });
+                const text = formatCurrency(value);
+                let size = 12;
+                while (size > 7 && pdfTextWidth(doc, text, size, true) > boxW - 16) size -= 0.5;
+                pdfDraw(doc, text, bx + 8, y + 34, { size, bold: true, color });
+            });
+
+            // ---- transactions table
+            y += boxH + 22;
+            const cols = [
+                { title: 'Date', w: 64, align: 'left' },
+                { title: 'Category', w: 90, align: 'left' },
+                { title: 'Description', w: 129, align: 'left' },
+                { title: `Debit (${sym})`, w: 78, align: 'right' },
+                { title: `Credit (${sym})`, w: 78, align: 'right' },
+                { title: `Balance (${sym})`, w: 84, align: 'right' }
+            ];
+            const colX = [];
+            let acc = M;
+            cols.forEach(c => { colX.push(acc); acc += c.w; });
+            const bottomLimit = PH - 52;
+
+            const drawHead = (yy) => {
+                doc.setFillColor(240, 253, 244);
+                doc.rect(M, yy, CW, 22, 'F');
+                doc.setDrawColor(GREEN[0], GREEN[1], GREEN[2]);
+                doc.setLineWidth(1);
+                doc.line(M, yy + 22, M + CW, yy + 22);
+                cols.forEach((c, i) => {
+                    const x = c.align === 'right' ? colX[i] + c.w - 6 : colX[i] + 6;
+                    pdfDraw(doc, pdfFit(doc, c.title, c.w - 10, 8, true), x, yy + 14.5, { size: 8, bold: true, color: [21, 128, 61], align: c.align });
+                });
+                return yy + 22;
+            };
+            const newPage = () => { doc.addPage(); y = 44; };
+            y = drawHead(y);
+
+            let zebra = 0;
+            const drawRow = (c, opt = {}) => {
+                const descLines = c.desc ? pdfWrap(doc, c.desc, cols[2].w - 12, 8, !!opt.bold, 2) : [''];
+                const catLines = c.cat ? pdfWrap(doc, c.cat, cols[1].w - 12, 8, false, 2) : [''];
+                const rh = 9 + Math.max(descLines.length, catLines.length) * 10.5;
+                if (y + rh > bottomLimit) { newPage(); y = drawHead(y); }
+                if (opt.fill) {
+                    doc.setFillColor(opt.fill[0], opt.fill[1], opt.fill[2]);
+                    doc.rect(M, y, CW, rh, 'F');
+                } else if (zebra++ % 2 === 1) {
+                    doc.setFillColor(248, 250, 252);
+                    doc.rect(M, y, CW, rh, 'F');
+                }
+                doc.setDrawColor(LINE[0], LINE[1], LINE[2]);
+                doc.setLineWidth(0.4);
+                doc.line(M, y + rh, M + CW, y + rh);
+
+                const base = y + 14;
+                if (c.date) pdfDraw(doc, c.date, colX[0] + 6, base, { size: 8, bold: !!opt.bold });
+                catLines.forEach((l, i) => pdfDraw(doc, l, colX[1] + 6, base + i * 10.5, { size: 8 }));
+                descLines.forEach((l, i) => pdfDraw(doc, l, colX[2] + 6, base + i * 10.5, { size: 8, bold: !!opt.bold }));
+                if (c.debit) pdfDraw(doc, c.debit, colX[3] + cols[3].w - 6, base, { size: 8, bold: !!opt.bold, color: RED, align: 'right' });
+                if (c.credit) pdfDraw(doc, c.credit, colX[4] + cols[4].w - 6, base, { size: 8, bold: !!opt.bold, color: GREEN, align: 'right' });
+                if (c.bal !== undefined) pdfDraw(doc, c.bal, colX[5] + cols[5].w - 6, base, { size: 8, bold: !!opt.bold, align: 'right' });
+                y += rh;
+            };
+
+            let running = opening;
+            if (range.start) {
+                drawRow({ date: pdfDate(range.start), desc: 'Opening balance', bal: formatNumber(opening) }, { bold: true, fill: [241, 245, 249] });
+            }
+            rows.forEach((t) => {
+                running = round2(running + (t.type === 'income' ? t.amount : -t.amount));
+                drawRow({
+                    date: pdfDate(t.date),
+                    cat: getTxCategoryInfo(t).name,
+                    desc: t.description || '-',
+                    debit: t.type === 'expense' ? formatNumber(t.amount) : '',
+                    credit: t.type === 'income' ? formatNumber(t.amount) : '',
+                    bal: formatNumber(running)
+                });
+            });
+            drawRow({ desc: 'Total', debit: formatNumber(totals.expenses), credit: formatNumber(totals.income) }, { bold: true, fill: [241, 245, 249] });
+            drawRow({ desc: 'Closing balance', bal: formatNumber(closing) }, { bold: true, fill: [220, 252, 231] });
+
+            // ---- expenses by category (same colours as the donut chart)
+            const breakdown = getExpenseBreakdown(rows);
+            if (breakdown.length) {
+                y += 26;
+                if (y + 60 > bottomLimit) newPage();
+                pdfDraw(doc, 'Expenses by category', M, y, { size: 11, bold: true });
+                y += 14;
+                const totalExp = breakdown.reduce((sum, e) => sum + e.amount, 0);
+                breakdown.forEach((e) => {
+                    if (y + 20 > bottomLimit) newPage();
+                    const [r, g, b] = hexToRgb(e.color);
+                    const share = totalExp ? e.amount / totalExp : 0;
+                    doc.setFillColor(r, g, b);
+                    doc.circle(M + 5, y + 4, 3.5, 'F');
+                    pdfDraw(doc, pdfFit(doc, e.name, 165, 8.5, false), M + 16, y + 7, { size: 8.5 });
+                    doc.setFillColor(241, 245, 249);
+                    doc.roundedRect(M + 190, y, 160, 8, 4, 4, 'F');
+                    doc.setFillColor(r, g, b);
+                    doc.roundedRect(M + 190, y, Math.max(8, 160 * share), 8, 4, 4, 'F');
+                    pdfDraw(doc, formatCurrency(e.amount), M + CW - 52, y + 7, { size: 8.5, bold: true, align: 'right' });
+                    pdfDraw(doc, `${share * 100 < 0.1 ? '<0.1' : (share * 100).toFixed(1)}%`, M + CW, y + 7, { size: 8.5, color: MUTED, align: 'right' });
+                    y += 18;
+                });
+            }
+
+            // ---- footer on every page
+            const pages = doc.getNumberOfPages();
+            for (let i = 1; i <= pages; i++) {
+                doc.setPage(i);
+                doc.setDrawColor(LINE[0], LINE[1], LINE[2]);
+                doc.setLineWidth(0.5);
+                doc.line(M, PH - 36, PW - M, PH - 36);
+                pdfDraw(doc, 'Generated offline by Finance Tracker. This is a computer generated statement.', M, PH - 22, { size: 7.5, color: MUTED });
+                pdfDraw(doc, `Page ${i} of ${pages}`, PW - M, PH - 22, { size: 7.5, color: MUTED, align: 'right' });
+            }
+            return doc;
+        }
+
+        async function downloadPDF() {
+            const range = getPeriodRange();
+            const list = getPeriodTransactions();
+            if (list.length === 0) {
+                showToast('No transactions in the selected period', 'error');
+                return;
+            }
+
+            const btn = $('download-pdf-btn');
+            btn.disabled = true;
+            showToast('Preparing PDF...', 'info');
+            try {
+                const jsPDF = await loadJsPDF();
+                if (document.fonts && document.fonts.load) {
+                    try {
+                        await Promise.all([
+                            document.fonts.load('400 12px Inter', '₹€£¥0123 Abc'),
+                            document.fonts.load('700 12px Inter', '₹€£¥0123 Abc')
+                        ]);
+                    } catch (e) { /* fall back to system fonts */ }
+                }
+                const doc = buildStatementPDF(jsPDF, range, list);
+                const uri = doc.output('datauristring');
+                const b64 = uri.slice(uri.indexOf('base64,') + 7);
+                const ok = await saveFile(`finance-statement-${range.tag}.pdf`, b64, 'application/pdf', { base64: true });
+                if (ok) {
+                    showToast('PDF statement ready', 'success');
+                    vibrate([30]);
+                }
+            } catch (e) {
+                console.error('PDF failed:', e);
+                showToast('Could not create the PDF', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ============================================
+        // BACKUP REMINDER (every 15 days)
+        // ============================================
+        function getBackupReminder() {
+            if (!transactions.length) return null;
+            if (Date.now() < (settings.backupSnoozeUntil || 0)) return null;
+            const last = settings.lastBackupAt;
+            if (!last) return { never: true };
+            const days = Math.floor((Date.now() - last) / DAY_MS);
+            return days >= BACKUP_INTERVAL_DAYS ? { days } : null;
+        }
+
+        function updateBackupBanner() {
+            const banner = $('backup-banner');
+            const r = getBackupReminder();
+            if (!r) { banner.classList.add('hidden'); return; }
+            $('backup-banner-text').textContent = r.never
+                ? "You haven't backed up your data yet. Download a JSON backup to keep it safe."
+                : `Your last backup was ${r.days} days ago. Time to download a fresh JSON backup.`;
+            banner.classList.remove('hidden');
+        }
+
+        function snoozeBackupReminder() {
+            saveSetting('backupSnoozeUntil', Date.now() + BACKUP_SNOOZE_DAYS * DAY_MS);
+            updateBackupBanner();
+            showToast(`We'll remind you again in ${BACKUP_SNOOZE_DAYS} days`, 'info');
         }
 
         // ============================================
         // CALCULATION FUNCTIONS
         // ============================================
-        function calculateTotals() {
+        function calculateTotals(list) {
             let income = 0;
             let expenses = 0;
-            
-            transactions.forEach(t => {
-                if (t.type === 'income') {
-                    income += t.amount;
-                } else {
-                    expenses += t.amount;
-                }
+            list.forEach(t => {
+                if (t.type === 'income') income += t.amount;
+                else expenses += t.amount;
             });
-            
-            return { income, expenses, balance: income - expenses };
-        }
-
-        function getCategoryTotals(type) {
-            const totals = {};
-            transactions
-                .filter(t => t.type === type)
-                .forEach(t => {
-                    totals[t.category] = (totals[t.category] || 0) + t.amount;
-                });
-            return totals;
+            income = round2(income);
+            expenses = round2(expenses);
+            return { income, expenses, balance: round2(income - expenses) };
         }
 
         function getCategoryInfo(categoryId, type) {
@@ -760,30 +1874,152 @@
             return categories.find(c => c.id === categoryId) || { name: categoryId, icon: 'more-horizontal', color: 'category-other' };
         }
 
+        // Info for one transaction: custom names ("Rent", "Pets"...) replace the plain "Other"
+        function getTxCategoryInfo(t) {
+            const list = t.type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+            const base = list.find(c => c.id === t.category);
+            if (t.customCategory) {
+                return {
+                    ...(base || { icon: 'more-horizontal', color: 'category-other' }),
+                    name: t.customCategory, custom: true, key: 'c:' + t.customCategory.toLowerCase()
+                };
+            }
+            if (base) return { ...base, custom: false, key: base.id };
+            // unknown id (old or imported data): treat it like a custom name
+            return { icon: 'more-horizontal', color: 'category-other', name: String(t.category), custom: true, key: 'c:' + String(t.category).toLowerCase() };
+        }
+
+        function hslToHex(h, s, l) {
+            s /= 100; l /= 100;
+            const k = (n) => (n + h / 30) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            const hex = (x) => Math.round(255 * x).toString(16).padStart(2, '0');
+            return '#' + hex(f(0)) + hex(f(8)) + hex(f(4));
+        }
+
+        function hexToRgb(hex) {
+            const n = parseInt(hex.slice(1), 16);
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+
+        // Distinct colour per category. Built-ins are fixed; custom ones are assigned once and remembered.
+        function getCategoryColor(info) {
+            if (!info.custom) return FIXED_CATEGORY_COLORS[info.id] || '#64748b';
+            const map = settings.customCategoryColors || {};
+            if (map[info.key] && /^#[0-9a-f]{6}$/i.test(map[info.key])) return map[info.key];
+
+            const used = new Set([...Object.values(FIXED_CATEGORY_COLORS), ...Object.values(map)]);
+            let color = CUSTOM_COLOR_POOL.find(c => !used.has(c));
+            if (!color) {
+                let i = Object.keys(map).length;
+                do { color = hslToHex((i * 137.508) % 360, 68, 46); i++; } while (used.has(color));
+            }
+            settings.customCategoryColors = { ...map, [info.key]: color };
+            saveSetting('customCategoryColors', settings.customCategoryColors);
+            return color;
+        }
+
+        // Expenses grouped by category (custom names count as their own category), biggest first
+        function getExpenseBreakdown(list) {
+            const map = new Map();
+            list.filter(t => t.type === 'expense').forEach(t => {
+                const info = getTxCategoryInfo(t);
+                const e = map.get(info.key) || { key: info.key, name: info.name, info, amount: 0 };
+                e.amount += t.amount;
+                map.set(info.key, e);
+            });
+            return [...map.values()]
+                .map(e => ({ ...e, amount: round2(e.amount), color: getCategoryColor(e.info) }))
+                .sort((a, b) => b.amount - a.amount);
+        }
+
+        function getMonthlySpent() {
+            const now = new Date();
+            const key = monthKey(now.getFullYear(), now.getMonth());
+            return round2(transactions
+                .filter(t => t.type === 'expense' && t.date.slice(0, 7) === key)
+                .reduce((sum, t) => sum + t.amount, 0));
+        }
+
         // ============================================
         // UI RENDER FUNCTIONS
         // ============================================
         function updateSummaryCards() {
-            const { income, expenses, balance } = calculateTotals();
-            
-            document.getElementById('total-balance').textContent = formatCurrency(balance);
-            document.getElementById('total-income').textContent = formatCurrency(income);
-            document.getElementById('total-expenses').textContent = formatCurrency(expenses);
-            
-            // Update balance color
-            const balanceEl = document.getElementById('total-balance');
-            balanceEl.className = `text-2xl font-bold ${balance >= 0 ? 'text-slate-900' : 'text-expense-600'}`;
+            const { income, expenses, balance } = calculateTotals(getPeriodTransactions());
+
+            const balanceEl = $('total-balance');
+            const incomeEl = $('total-income');
+            const expenseEl = $('total-expenses');
+
+            balanceEl.textContent = formatCurrency(balance);
+            incomeEl.textContent = formatCurrency(income);
+            expenseEl.textContent = formatCurrency(expenses);
+            balanceEl.title = balanceEl.textContent;
+            incomeEl.title = incomeEl.textContent;
+            expenseEl.title = expenseEl.textContent;
+
+            balanceEl.classList.toggle('text-expense-600', balance < 0);
+            balanceEl.classList.toggle('text-slate-900', balance >= 0);
+
+            fitAmounts();
+        }
+
+        function updateBudget() {
+            const budget = Number(settings.monthlyBudget) || 0;
+            const hasBudget = budget > 0;
+            $('budget-empty').classList.toggle('hidden', hasBudget);
+            $('budget-info').classList.toggle('hidden', !hasBudget);
+            $('budget-btn').textContent = hasBudget ? 'Edit' : 'Set Budget';
+            if (!hasBudget) return;
+
+            const spent = getMonthlySpent();
+            const pct = (spent / budget) * 100;
+            const remaining = round2(budget - spent);
+            const state = pct >= 100 ? 'over' : pct >= BUDGET_WARN_PCT ? 'warn' : 'ok';
+
+            $('budget-spent').textContent = `${formatCurrency(spent)} spent`;
+            $('budget-total').textContent = `of ${formatCurrency(budget)}`;
+
+            const fill = $('budget-fill');
+            fill.style.width = Math.min(100, pct).toFixed(1) + '%';
+            fill.classList.toggle('warn', state === 'warn');
+            fill.classList.toggle('over', state === 'over');
+            $('budget-bar').setAttribute('aria-valuenow', String(Math.min(100, Math.round(pct))));
+
+            const remEl = $('budget-remaining');
+            remEl.textContent = remaining >= 0 ? `${formatCurrency(remaining)} left` : `Over by ${formatCurrency(-remaining)}`;
+            remEl.className = `font-medium budget-text-${state}`;
+
+            $('budget-percent').textContent = `${Math.round(pct)}% used`;
+            $('budget-month').textContent = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+        }
+
+        function checkBudgetAlert(spentBefore) {
+            const budget = Number(settings.monthlyBudget) || 0;
+            if (!budget) return;
+            const before = (spentBefore / budget) * 100;
+            const after = (getMonthlySpent() / budget) * 100;
+            if (before < 100 && after >= 100) {
+                showToast('Monthly budget limit reached!', 'error');
+                vibrate([60, 40, 60]);
+            } else if (before < BUDGET_WARN_PCT && after >= BUDGET_WARN_PCT) {
+                showToast(`You've used ${BUDGET_WARN_PCT}% of your monthly budget`, 'info');
+            }
+        }
+
+        function chartBorderColor() {
+            return document.documentElement.classList.contains('dark') ? '#1e293b' : '#ffffff';
         }
 
         function updateChart() {
-            const ctx = document.getElementById('expense-chart').getContext('2d');
-            const expenseTotals = getCategoryTotals('expense');
-            const categories = Object.keys(expenseTotals);
-            const amounts = Object.values(expenseTotals);
-            const noDataEl = document.getElementById('no-chart-data');
-            const legendEl = document.getElementById('chart-legend');
+            const ctx = $('expense-chart').getContext('2d');
+            const entries = getExpenseBreakdown(getPeriodTransactions());
+            chartEntries = entries;
+            const noDataEl = $('no-chart-data');
+            const legendEl = $('chart-legend');
 
-            if (categories.length === 0) {
+            if (entries.length === 0) {
                 noDataEl.classList.remove('hidden');
                 if (expenseChart) {
                     expenseChart.destroy();
@@ -794,27 +2030,38 @@
             }
 
             noDataEl.classList.add('hidden');
+            const total = entries.reduce((sum, e) => sum + e.amount, 0);
+            const labels = entries.map(e => e.name);
+            const colors = entries.map(e => e.color);
+
+            // Minimum slice: a tiny expense still gets a visible arc next to a huge one.
+            // Only the drawn size is adjusted - tooltips and legend always show the real amounts.
+            const minShare = Math.min(0.04, 0.5 / entries.length);
+            const drawn = entries.map(e => Math.max(e.amount, total * minShare));
 
             if (expenseChart) {
-                expenseChart.data.labels = categories.map(c => getCategoryInfo(c, 'expense').name);
-                expenseChart.data.datasets[0].data = amounts;
+                expenseChart.data.labels = labels;
+                expenseChart.data.datasets[0].data = drawn;
+                expenseChart.data.datasets[0].backgroundColor = colors;
+                expenseChart.data.datasets[0].borderColor = chartBorderColor();
                 expenseChart.update();
             } else {
                 expenseChart = new Chart(ctx, {
                     type: 'doughnut',
                     data: {
-                        labels: categories.map(c => getCategoryInfo(c, 'expense').name),
+                        labels,
                         datasets: [{
-                            data: amounts,
-                            backgroundColor: CHART_COLORS.slice(0, categories.length),
-                            borderWidth: 0,
-                            hoverOffset: 8
+                            data: drawn,
+                            backgroundColor: colors,
+                            borderColor: chartBorderColor(),
+                            borderWidth: 2,
+                            hoverOffset: 6
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        cutout: '70%',
+                        cutout: '68%',
                         plugins: {
                             legend: { display: false },
                             tooltip: {
@@ -825,9 +2072,11 @@
                                 cornerRadius: 8,
                                 callbacks: {
                                     label: (context) => {
-                                        const total = amounts.reduce((a, b) => a + b, 0);
-                                        const percentage = ((context.raw / total) * 100).toFixed(1);
-                                        return `${context.label}: ${formatCurrency(context.raw)} (${percentage}%)`;
+                                        const e = chartEntries[context.dataIndex];
+                                        if (!e) return '';
+                                        const sum = chartEntries.reduce((a, x) => a + x.amount, 0);
+                                        const pct = sum ? (e.amount / sum) * 100 : 0;
+                                        return `${e.name}: ${formatCurrency(e.amount)} (${pct < 0.1 ? '<0.1' : pct.toFixed(1)}%)`;
                                     }
                                 }
                             }
@@ -836,152 +2085,197 @@
                 });
             }
 
-            // Render legend
-            legendEl.innerHTML = categories.map((cat, i) => {
-                const info = getCategoryInfo(cat, 'expense');
-                const percentage = ((amounts[i] / amounts.reduce((a, b) => a + b, 0)) * 100).toFixed(1);
+            legendEl.innerHTML = entries.map((e) => {
+                const pct = total ? (e.amount / total) * 100 : 0;
                 return `
                     <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 text-sm">
-                        <span class="w-3 h-3 rounded-full" style="background: ${CHART_COLORS[i]}"></span>
-                        <span class="font-medium text-slate-700">${info.name}</span>
-                        <span class="text-slate-500">${formatCurrencyCompact(amounts[i])} (${percentage}%)</span>
+                        <span class="w-3 h-3 rounded-full" style="background: ${e.color}"></span>
+                        <span class="font-medium text-slate-700">${escapeHtml(e.name)}</span>
+                        <span class="text-slate-500">${escapeHtml(formatCurrencyCompact(e.amount))} (${pct < 0.1 ? '<0.1' : pct.toFixed(1)}%)</span>
                     </div>
                 `;
             }).join('');
         }
 
-        function renderTransactions() {
-            const listEl = document.getElementById('transaction-list');
-            const emptyEl = document.getElementById('empty-state');
-            const countEl = document.getElementById('transaction-count');
+        function matchesSearch(t, q) {
+            const info = getTxCategoryInfo(t);
+            const haystack = [
+                info.name, t.description || '', t.type, String(t.amount),
+                t.amount.toFixed(2), t.date, formatDisplayDate(t.date)
+            ].join(' ').toLowerCase();
+            return q.split(/\s+/).filter(Boolean).every(word => haystack.includes(word));
+        }
 
-            if (transactions.length === 0) {
+        function getHistoryTransactions() {
+            const q = searchQuery.trim().toLowerCase();
+            return getPeriodTransactions()
+                .filter(t => !q || matchesSearch(t, q))
+                .sort((a, b) => {
+                    const byDate = b.date.localeCompare(a.date);
+                    if (byDate !== 0) return byDate;
+                    return String(b.createdAt || b.id).localeCompare(String(a.createdAt || a.id));
+                });
+        }
+
+        function renderTransactions() {
+            const listEl = $('transaction-list');
+            const emptyEl = $('empty-state');
+            const noResultsEl = $('no-results');
+            const countEl = $('transaction-count');
+
+            const filtered = getHistoryTransactions();
+            const total = transactions.length;
+            const filtersActive = isFilterActive() || searchQuery.trim() !== '';
+
+            countEl.textContent = filtersActive
+                ? `${filtered.length} of ${total}`
+                : `${total} transaction${total !== 1 ? 's' : ''}`;
+
+            emptyEl.classList.toggle('hidden', total !== 0);
+            noResultsEl.classList.toggle('hidden', !(total > 0 && filtered.length === 0));
+
+            if (filtered.length === 0) {
                 listEl.innerHTML = '';
-                emptyEl.classList.remove('hidden');
-                countEl.textContent = '0 transactions';
                 return;
             }
 
-            emptyEl.classList.add('hidden');
-            countEl.textContent = `${transactions.length} transaction${transactions.length !== 1 ? 's' : ''}`;
-
-            // Sort by date descending, then by id descending
-            const sorted = [...transactions].sort((a, b) => {
-                const dateCompare = new Date(b.date) - new Date(a.date);
-                if (dateCompare !== 0) return dateCompare;
-                return b.id.localeCompare(a.id);
-            });
-
-            listEl.innerHTML = sorted.map(t => {
-                const info = getCategoryInfo(t.category, t.type);
+            listEl.innerHTML = filtered.map(t => {
+                const info = getTxCategoryInfo(t);
                 const isIncome = t.type === 'income';
-                const formattedDate = new Date(t.date).toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric'
-                });
+                const id = escapeHtml(t.id);
 
                 return `
-                    <div class="transaction-item px-4 py-3 flex items-center gap-3" data-id="${t.id}">
-                        <div class="w-11 h-11 rounded-xl flex items-center justify-center ${info.color} ${isIncome ? 'bg-primary-100 text-primary-700' : ''}" style="${!isIncome ? `background: var(--${info.color}-bg, #fef3c7); color: var(--${info.color}-text, #92400e);` : ''}">
+                    <div class="transaction-item px-4 py-3 flex items-center gap-3" data-id="${id}">
+                        <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center ${info.custom ? '' : info.color}" ${info.custom ? `style="background:${getCategoryColor(info)}26;color:${getCategoryColor(info)}"` : ''}>
                             <i data-lucide="${info.icon}" class="w-5 h-5"></i>
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
-                                <p class="font-medium text-slate-900 truncate">${info.name}</p>
+                                <p class="font-medium text-slate-900 truncate">${escapeHtml(info.name)}</p>
                                 <span class="font-semibold ${isIncome ? 'text-primary-600' : 'text-expense-600'} whitespace-nowrap">
                                     ${isIncome ? '+' : '-'}${formatCurrency(t.amount)}
                                 </span>
                             </div>
                             <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
                                 ${t.description ? `
-                                    <span class="truncate flex-1">${t.description}</span>
+                                    <span class="truncate flex-1">${escapeHtml(t.description)}</span>
                                     <span class="text-slate-300">•</span>
                                 ` : ''}
-                                <span>${formattedDate}</span>
+                                <span class="whitespace-nowrap">${formatDisplayDate(t.date)}</span>
                             </div>
                         </div>
-                        <button 
-                            class="delete-btn w-9 h-9 rounded-xl bg-slate-100 hover:bg-expense-100 text-slate-500 hover:text-expense-600 flex items-center justify-center transition-colors"
-                            data-id="${t.id}"
-                            aria-label="Delete transaction"
-                        >
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button
+                                class="edit-btn w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-base flex items-center justify-center transition-colors"
+                                data-action="edit" data-id="${id}" aria-label="Edit transaction" title="Edit"
+                            >✏️</button>
+                            <button
+                                class="delete-btn w-9 h-9 rounded-xl bg-slate-100 hover:bg-expense-100 text-slate-500 hover:text-expense-600 flex items-center justify-center transition-colors"
+                                data-action="delete" data-id="${id}" aria-label="Delete transaction" title="Delete"
+                            >
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
 
             lucide.createIcons();
-
-            // Add delete event listeners
-            listEl.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const id = btn.dataset.id;
-                    openDeleteModal(id);
-                });
-            });
         }
 
         function populateCategorySelect(type) {
-            const select = document.getElementById('category');
+            const select = $('category');
             const categories = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
-            
-            select.innerHTML = `<option value="">Select a category</option>` + 
-                categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            select.innerHTML = `<option value="">Select a category</option>` +
+                categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        }
+
+        function handleCategoryChange(focus = false) {
+            const v = $('category').value;
+            const show = v === 'other' || v === 'other-income';
+            $('custom-category-wrap').classList.toggle('hidden', !show);
+            if (!show) $('custom-category').value = '';
+            else if (focus) setTimeout(() => $('custom-category').focus(), 50);
+        }
+
+        function refreshCustomCategoryList() {
+            const names = new Map();
+            transactions.forEach(t => { if (t.customCategory) names.set(t.customCategory.toLowerCase(), t.customCategory); });
+            $('custom-category-list').innerHTML = [...names.values()]
+                .sort((a, b) => a.localeCompare(b))
+                .map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+        }
+
+        function updateSettingsUI() {
+            const hasPin = !!settings.pinHash;
+            $('pin-status').textContent = hasPin ? 'PIN lock is on. The app locks when you reopen it.' : 'PIN lock is off.';
+            $('pin-set-btn').classList.toggle('hidden', hasPin);
+            $('pin-change-btn').classList.toggle('hidden', !hasPin);
+            $('pin-disable-btn').classList.toggle('hidden', !hasPin);
+
+            $('last-backup-text').textContent = settings.lastBackupAt
+                ? `Last backup: ${new Date(settings.lastBackupAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`
+                : 'No backup yet.';
+
+            $('currency-select').value = CURRENCIES[settings.currency] ? settings.currency : 'INR';
+            $('custom-currency-wrap').classList.toggle('hidden', settings.currency !== 'CUSTOM');
+            const symInput = $('custom-currency-input');
+            if (document.activeElement !== symInput) symInput.value = settings.customCurrencySymbol || '';
+        }
+
+        function renderAll() {
+            applyCurrencyUI();
+            updatePeriodUI();
+            updateSummaryCards();
+            updateBudget();
+            updateChart();
+            renderTransactions();
+            updateBackupBanner();
+            updateSettingsUI();
+            lucide.createIcons();
+            fitAmounts();
         }
 
         // ============================================
         // MODAL FUNCTIONS
         // ============================================
         function openModal(transaction = null) {
-            const modal = document.getElementById('modal-overlay');
-            const form = document.getElementById('transaction-form');
-            const title = document.getElementById('modal-title');
-            const submitBtn = document.getElementById('submit-btn');
+            const form = $('transaction-form');
+            const title = $('modal-title');
+            const submitBtn = $('submit-btn');
 
             form.reset();
-            document.getElementById('transaction-id').value = '';
-            
-            // Set default date to today
-            document.getElementById('date').value = getTodayDateString();
+            refreshCustomCategoryList();
+            $('transaction-id').value = '';
+            $('date').value = getTodayDateString();
 
             if (transaction) {
                 title.textContent = 'Edit Transaction';
                 submitBtn.textContent = 'Update Transaction';
-                document.getElementById('transaction-id').value = transaction.id;
-                
-                // Set type
+                $('transaction-id').value = transaction.id;
+
                 document.querySelector(`input[name="type"][value="${transaction.type}"]`).checked = true;
                 handleTypeChange(transaction.type);
-                
-                // Set other fields
-                document.getElementById('amount').value = transaction.amount;
-                document.getElementById('category').value = transaction.category;
-                document.getElementById('description').value = transaction.description || '';
-                document.getElementById('date').value = transaction.date;
+
+                $('amount').value = transaction.amount;
+                $('category').value = transaction.category;
+                $('custom-category').value = transaction.customCategory || '';
+                handleCategoryChange(false);
+                $('description').value = transaction.description || '';
+                $('date').value = transaction.date;
             } else {
                 title.textContent = 'Add Transaction';
                 submitBtn.textContent = 'Add Transaction';
                 handleTypeChange('income');
             }
 
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            
-            // Focus amount input
-            setTimeout(() => document.getElementById('amount').focus(), 100);
+            showOverlay('modal-overlay');
+            setTimeout(() => $('amount').focus(), 100);
         }
 
-        function closeModal() {
-            const modal = document.getElementById('modal-overlay');
-            modal.classList.add('hidden');
-            document.body.style.overflow = '';
-        }
+        function closeModal() { hideOverlay('modal-overlay'); }
 
         function handleTypeChange(type) {
-            // Update radio button styles
             document.querySelectorAll('[data-type]').forEach(el => {
                 if (el.dataset.type === type) {
                     el.classList.add('bg-primary-50', 'border-primary-300');
@@ -991,46 +2285,48 @@
                     el.classList.add('border-slate-200');
                 }
             });
-
-            // Update category options
             populateCategorySelect(type);
+            handleCategoryChange(false);
         }
 
         function openDeleteModal(id) {
             transactionToDelete = id;
-            document.getElementById('delete-modal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
+            showOverlay('delete-modal');
             vibrate([20, 10, 20]);
         }
-
         function closeDeleteModal() {
-            document.getElementById('delete-modal').classList.add('hidden');
-            document.body.style.overflow = '';
+            hideOverlay('delete-modal');
             transactionToDelete = null;
         }
+        function openResetModal() { showOverlay('reset-modal'); }
+        function closeResetModal() { hideOverlay('reset-modal'); }
 
-        function openResetModal() {
-            document.getElementById('reset-modal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
+        function openBudgetModal() {
+            $('budget-input').value = settings.monthlyBudget > 0 ? settings.monthlyBudget : '';
+            $('budget-remove').classList.toggle('hidden', !(settings.monthlyBudget > 0));
+            showOverlay('budget-modal');
+            setTimeout(() => $('budget-input').focus(), 100);
         }
+        function closeBudgetModal() { hideOverlay('budget-modal'); }
 
-        function closeResetModal() {
-            document.getElementById('reset-modal').classList.add('hidden');
-            document.body.style.overflow = '';
+        function openSettings() {
+            updateSettingsUI();
+            showOverlay('settings-modal');
         }
+        function closeSettings() { hideOverlay('settings-modal'); }
 
         // ============================================
         // EVENT HANDLERS
         // ============================================
-        function handleFormSubmit(e) {
+        async function handleFormSubmit(e) {
             e.preventDefault();
-            
+
             const formData = new FormData(e.target);
             const id = formData.get('id');
             const type = formData.get('type');
-            const amount = parseFloat(formData.get('amount'));
-            const category = formData.get('category');
-            const description = formData.get('description').trim();
+            const amount = round2(parseFloat(formData.get('amount')));
+            let category = formData.get('category');
+            const description = (formData.get('description') || '').trim();
             const date = formData.get('date');
 
             if (!type || !amount || !category || !date) {
@@ -1038,94 +2334,377 @@
                 vibrate([50, 50, 50]);
                 return;
             }
-
             if (amount <= 0) {
                 showToast('Amount must be greater than 0', 'error');
                 return;
             }
 
-            const transaction = {
-                id: id || generateId(),
-                type,
-                amount,
-                category,
-                description,
-                date,
-                createdAt: id ? undefined : new Date().toISOString()
-            };
+            // Custom category: only available under "Other"
+            let customCategory = '';
+            if (category === 'other' || category === 'other-income') {
+                customCategory = cleanCustomName($('custom-category').value);
+                const baseList = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+                const same = baseList.find(c => c.name.toLowerCase() === customCategory.toLowerCase());
+                if (same) { category = same.id; customCategory = ''; }   // e.g. user typed an existing name
+            }
+
+            const spentBefore = getMonthlySpent();
+            const now = new Date().toISOString();
+            let saved;
 
             if (id) {
-                // Update existing
-                const index = transactions.findIndex(t => t.id === id);
-                if (index !== -1) {
-                    transactions[index] = { ...transactions[index], ...transaction };
-                    showToast('Transaction updated', 'success');
+                const existing = transactions.find(t => t.id === id);
+                if (!existing) {
+                    showToast('Transaction not found', 'error');
+                    return;
                 }
+                saved = { ...existing, type, amount, category, description, date, updatedAt: now };
+                if (customCategory) saved.customCategory = customCategory; else delete saved.customCategory;
+                if (!(await persistTransactions([saved]))) return;
+                transactions[transactions.indexOf(existing)] = saved;
+                showToast('Transaction updated', 'success');
             } else {
-                // Add new
-                transactions.unshift(transaction);
+                saved = { id: generateId(), type, amount, category, description, date, createdAt: now };
+                if (customCategory) saved.customCategory = customCategory;
+                if (!(await persistTransactions([saved]))) return;
+                transactions.unshift(saved);
                 showToast('Transaction added', 'success');
             }
 
-            saveTransactions();
-            updateSummaryCards();
-            updateChart();
-            renderTransactions();
+            renderAll();
             closeModal();
             vibrate([30]);
+            checkBudgetAlert(spentBefore);
         }
 
-        function handleDeleteConfirm() {
+        async function handleDeleteConfirm() {
             if (transactionToDelete) {
-                transactions = transactions.filter(t => t.id !== transactionToDelete);
-                saveTransactions();
-                updateSummaryCards();
-                updateChart();
-                renderTransactions();
-                showToast('Transaction deleted', 'success');
-                vibrate([30]);
+                try {
+                    await Store.remove(transactionToDelete);
+                    transactions = transactions.filter(t => t.id !== transactionToDelete);
+                    renderAll();
+                    showToast('Transaction deleted', 'success');
+                    vibrate([30]);
+                } catch (e) {
+                    console.error(e);
+                    showToast('Failed to delete', 'error');
+                }
             }
             closeDeleteModal();
         }
 
-        function handleResetConfirm() {
-            transactions = [];
-            saveTransactions();
-            updateSummaryCards();
-            updateChart();
-            renderTransactions();
-            showToast('All data has been reset', 'success');
-            vibrate([50, 50, 50]);
+        async function handleResetConfirm() {
+            try {
+                await Store.clear();
+                localStorage.removeItem(LEGACY_BACKUP_KEY);
+                transactions = [];
+                renderAll();
+                showToast('All data has been reset', 'success');
+                vibrate([50, 50, 50]);
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to reset data', 'error');
+            }
             closeResetModal();
+        }
+
+        async function handleBudgetSubmit(e) {
+            e.preventDefault();
+            const value = Math.round(Number($('budget-input').value));
+            if (!isFinite(value) || value <= 0) {
+                showToast('Enter a budget greater than 0', 'error');
+                return;
+            }
+            await saveSetting('monthlyBudget', value);
+            updateBudget();
+            closeBudgetModal();
+            showToast('Monthly budget saved', 'success');
+        }
+
+        async function handleBudgetRemove() {
+            await saveSetting('monthlyBudget', 0);
+            updateBudget();
+            closeBudgetModal();
+            showToast('Budget removed', 'info');
+        }
+
+        function handleListClick(e) {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const id = btn.dataset.id;
+            if (btn.dataset.action === 'edit') {
+                const t = transactions.find(x => x.id === id);
+                if (t) openModal(t);
+            } else if (btn.dataset.action === 'delete') {
+                openDeleteModal(id);
+            }
+        }
+
+        function handleSearchInput() {
+            const input = $('search-input');
+            $('search-clear').classList.toggle('hidden', input.value === '');
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                searchQuery = input.value;
+                renderTransactions();
+            }, 150);
+        }
+
+        function clearSearch() {
+            const input = $('search-input');
+            input.value = '';
+            searchQuery = '';
+            $('search-clear').classList.add('hidden');
+            renderTransactions();
+            input.focus();
+        }
+
+        function scrollToHistory() {
+            $('history-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ============================================
+        // PIN LOCK
+        // ============================================
+        function randomHex(bytes) {
+            const arr = new Uint8Array(bytes);
+            if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+            else for (let i = 0; i < bytes; i++) arr[i] = Math.floor(Math.random() * 256);
+            return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function hashPin(pin, salt) {
+            const text = `${salt}:${pin}`;
+            if (window.crypto && crypto.subtle && window.TextEncoder) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+                return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+            }
+            // Fallback (non-secure contexts): FNV-1a, two passes
+            let h1 = 0x811c9dc5, h2 = 0x01000193;
+            for (let i = 0; i < text.length; i++) {
+                h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+                h2 = Math.imul(h2 ^ text.charCodeAt(text.length - 1 - i), 0x85ebca6b) >>> 0;
+            }
+            return 'f' + h1.toString(16) + h2.toString(16);
+        }
+
+        async function verifyPinValue(pin) {
+            if (!settings.pinHash || !settings.pinSalt) return false;
+            return (await hashPin(pin, settings.pinSalt)) === settings.pinHash;
+        }
+
+        function buildPinPad() {
+            const pad = $('pin-pad');
+            const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
+            pad.innerHTML = keys.map(k => {
+                if (k === '') return '<button type="button" class="ghost" tabindex="-1" disabled aria-hidden="true"></button>';
+                const label = k === '⌫' ? 'Backspace' : k;
+                return `<button type="button" data-key="${k}" aria-label="${label}">${k}</button>`;
+            }).join('');
+        }
+
+        function renderPinDots() {
+            document.querySelectorAll('#pin-dots span').forEach((dot, i) => {
+                dot.classList.toggle('filled', i < pinEntry.length);
+            });
+        }
+
+        function setLockMessage(text, isError = false) {
+            const el = $('lock-msg');
+            el.textContent = text;
+            el.classList.toggle('error', isError);
+        }
+
+        function setPinPadDisabled(disabled) {
+            document.querySelectorAll('#pin-pad button[data-key]').forEach(b => { b.disabled = disabled; });
+        }
+
+        function lockRemainingMs() {
+            return Math.max(0, (settings.lockUntil || 0) - Date.now());
+        }
+
+        function startLockoutTicker() {
+            clearInterval(lockTicker);
+            const tick = () => {
+                const left = lockRemainingMs();
+                if (left > 0) {
+                    setPinPadDisabled(true);
+                    setLockMessage(`Too many attempts. Try again in ${Math.ceil(left / 1000)}s`, true);
+                } else {
+                    clearInterval(lockTicker);
+                    lockTicker = null;
+                    setPinPadDisabled(false);
+                    setLockMessage('Enter your 4-digit PIN to unlock');
+                }
+            };
+            tick();
+            if (lockRemainingMs() > 0) lockTicker = setInterval(tick, 500);
+        }
+
+        function lockApp() {
+            if (!settings.pinHash) return;
+            closeAllOverlays();
+            isLocked = true;
+            pinEntry = '';
+            renderPinDots();
+            setLockMessage('Enter your 4-digit PIN to unlock');
+            $('lock-screen').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            startLockoutTicker();
+        }
+
+        function unlockApp() {
+            isLocked = false;
+            pinEntry = '';
+            renderPinDots();
+            $('lock-screen').classList.add('hidden');
+            document.body.style.overflow = '';
+            if (!appRendered) {
+                appRendered = true;
+                renderAll();
+                handleLaunchAction();
+            }
+        }
+
+        async function submitPinEntry() {
+            if (lockRemainingMs() > 0) { pinEntry = ''; renderPinDots(); return; }
+            const entered = pinEntry;
+            if (await verifyPinValue(entered)) {
+                await saveSetting('failCount', 0);
+                await saveSetting('lockUntil', 0);
+                unlockApp();
+                return;
+            }
+
+            const fails = (settings.failCount || 0) + 1;
+            pinEntry = '';
+            renderPinDots();
+            const dots = $('pin-dots');
+            dots.classList.remove('shake');
+            void dots.offsetWidth;
+            dots.classList.add('shake');
+            vibrate([60, 40, 60]);
+
+            if (fails >= MAX_PIN_ATTEMPTS) {
+                await saveSetting('failCount', 0);
+                await saveSetting('lockUntil', Date.now() + LOCKOUT_MS);
+                startLockoutTicker();
+            } else {
+                await saveSetting('failCount', fails);
+                setLockMessage(`Wrong PIN. ${MAX_PIN_ATTEMPTS - fails} attempt${MAX_PIN_ATTEMPTS - fails !== 1 ? 's' : ''} left`, true);
+            }
+        }
+
+        function pressPinKey(key) {
+            if (!isLocked || lockRemainingMs() > 0) return;
+            if (key === '⌫' || key === 'Backspace') {
+                pinEntry = pinEntry.slice(0, -1);
+            } else if (/^\d$/.test(key) && pinEntry.length < 4) {
+                pinEntry += key;
+            }
+            renderPinDots();
+            if (pinEntry.length === 4) submitPinEntry();
+        }
+
+        function openPinModal(mode) {
+            pinMode = mode;
+            $('pin-form').reset();
+            $('pin-current-wrap').classList.toggle('hidden', mode === 'set');
+            $('pin-new-wrap').classList.toggle('hidden', mode === 'disable');
+            $('pin-confirm-wrap').classList.toggle('hidden', mode === 'disable');
+            $('pin-modal-title').textContent = mode === 'set' ? 'Set PIN' : mode === 'change' ? 'Change PIN' : 'Turn off PIN lock';
+            $('pin-submit').textContent = mode === 'disable' ? 'Turn off' : 'Save PIN';
+            showOverlay('pin-modal');
+            setTimeout(() => $(mode === 'set' ? 'pin-new' : 'pin-current').focus(), 100);
+        }
+
+        function closePinModal() { hideOverlay('pin-modal'); pinMode = null; }
+
+        async function handlePinSubmit(e) {
+            e.preventDefault();
+            const current = $('pin-current').value;
+            const next = $('pin-new').value;
+            const confirmPin = $('pin-confirm').value;
+
+            if (pinMode !== 'set') {
+                if (!(await verifyPinValue(current))) {
+                    showToast('Current PIN is incorrect', 'error');
+                    vibrate([50, 50, 50]);
+                    return;
+                }
+            }
+
+            if (pinMode === 'disable') {
+                await saveSetting('pinHash', null);
+                await saveSetting('pinSalt', null);
+                closePinModal();
+                updateSettingsUI();
+                showToast('PIN lock turned off', 'success');
+                return;
+            }
+
+            if (!/^\d{4}$/.test(next)) {
+                showToast('PIN must be exactly 4 digits', 'error');
+                return;
+            }
+            if (next !== confirmPin) {
+                showToast('PINs do not match', 'error');
+                return;
+            }
+
+            const salt = randomHex(16);
+            const hash = await hashPin(next, salt);
+            await saveSetting('pinSalt', salt);
+            await saveSetting('pinHash', hash);
+            await saveSetting('failCount', 0);
+            await saveSetting('lockUntil', 0);
+            closePinModal();
+            updateSettingsUI();
+            showToast(pinMode === 'set' ? 'PIN lock enabled' : 'PIN changed', 'success');
+            vibrate([30]);
+        }
+
+        async function handleForgotConfirm() {
+            try {
+                await Store.clear();
+                await Store.clearMeta();
+                localStorage.removeItem(LEGACY_BACKUP_KEY);
+                localStorage.removeItem(LEGACY_STORAGE_KEY);
+                const theme = currentTheme();
+                settings = { ...DEFAULT_SETTINGS, theme, migratedFromLS: true };
+                await Store.setMeta('migratedFromLS', true);
+                await Store.setMeta('theme', theme);
+                transactions = [];
+                hideOverlay('forgot-modal');
+                clearInterval(lockTicker);
+                unlockApp();
+                renderAll();
+                showToast('All data erased. You can now restore a backup.', 'success');
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to erase data', 'error');
+            }
+        }
+
+        // Called after unlock for PWA shortcuts (?action=add / ?action=history)
+        function handleLaunchAction() {
+            try {
+                const action = new URLSearchParams(location.search).get('action');
+                if (action === 'add') openModal();
+                else if (action === 'history') setTimeout(scrollToHistory, 300);
+            } catch (e) { /* ignore */ }
         }
 
         // ============================================
         // INITIALIZATION
         // ============================================
-        function init() {
-            // Load data
-            loadTransactions();
-            
-            // Initial render
-            updateSummaryCards();
-            updateChart();
-            renderTransactions();
-            
-            // Initialize icons
-            lucide.createIcons();
+        function bindEvents() {
+            // Add transaction
+            $('add-transaction-btn').addEventListener('click', () => openModal());
+            $('nav-add').addEventListener('click', () => openModal());
 
-            // Event Listeners
-            // Add transaction button
-            document.getElementById('add-transaction-btn').addEventListener('click', () => openModal());
-            document.getElementById('nav-add').addEventListener('click', () => openModal());
-
-            // Close modal buttons
-            document.getElementById('close-modal').addEventListener('click', closeModal);
-            document.getElementById('modal-overlay').addEventListener('click', (e) => {
-                if (e.target === e.currentTarget) closeModal();
-            });
-
-            // Type selector
+            // Transaction modal
+            $('close-modal').addEventListener('click', closeModal);
             document.querySelectorAll('[data-type]').forEach(el => {
                 el.addEventListener('click', () => {
                     const type = el.dataset.type;
@@ -1134,66 +2713,161 @@
                     vibrate([10]);
                 });
             });
+            $('transaction-form').addEventListener('submit', handleFormSubmit);
 
-            // Form submit
-            document.getElementById('transaction-form').addEventListener('submit', handleFormSubmit);
-
-            // Delete modal
-            document.getElementById('cancel-delete').addEventListener('click', closeDeleteModal);
-            document.getElementById('confirm-delete').addEventListener('click', handleDeleteConfirm);
-            document.getElementById('delete-modal').addEventListener('click', (e) => {
-                if (e.target === e.currentTarget) closeDeleteModal();
+            // Close any overlay by tapping the dark backdrop
+            const closers = {
+                'modal-overlay': closeModal,
+                'delete-modal': closeDeleteModal,
+                'reset-modal': closeResetModal,
+                'budget-modal': closeBudgetModal,
+                'settings-modal': closeSettings,
+                'pin-modal': closePinModal,
+                'forgot-modal': () => hideOverlay('forgot-modal')
+            };
+            Object.keys(closers).forEach(id => {
+                $(id).addEventListener('click', (e) => { if (e.target === e.currentTarget) closers[id](); });
             });
 
-            // Reset modal
-            document.getElementById('reset-btn').addEventListener('click', openResetModal);
-            document.getElementById('cancel-reset').addEventListener('click', closeResetModal);
-            document.getElementById('confirm-reset').addEventListener('click', handleResetConfirm);
-            document.getElementById('reset-modal').addEventListener('click', (e) => {
-                if (e.target === e.currentTarget) closeResetModal();
+            // Delete / reset
+            $('cancel-delete').addEventListener('click', closeDeleteModal);
+            $('confirm-delete').addEventListener('click', handleDeleteConfirm);
+            $('reset-btn').addEventListener('click', openResetModal);
+            $('cancel-reset').addEventListener('click', closeResetModal);
+            $('confirm-reset').addEventListener('click', handleResetConfirm);
+
+            // Backup buttons
+            $('export-json-btn').addEventListener('click', exportJSON);
+            $('import-json-btn').addEventListener('click', () => $('import-file-input').click());
+            $('import-file-input').addEventListener('change', (e) => {
+                if (e.target.files.length > 0) importJSON(e.target.files[0]);
+            });
+            $('download-csv-btn').addEventListener('click', downloadCSV);
+            $('banner-backup-btn').addEventListener('click', exportJSON);
+            $('banner-later-btn').addEventListener('click', snoozeBackupReminder);
+            $('settings-backup-btn').addEventListener('click', exportJSON);
+
+            // Period filters (kept in sync)
+            document.querySelectorAll('#period-tabs button').forEach(b => {
+                b.addEventListener('click', () => setPeriod(b.dataset.period));
+            });
+            $('history-period').addEventListener('change', (e) => setPeriod(e.target.value));
+            $('day-picker').addEventListener('change', (e) => setDay(e.target.value));
+            $('history-day-picker').addEventListener('change', (e) => setDay(e.target.value));
+            $('day-chip-clear').addEventListener('click', () => setPeriod('month'));
+
+            // Category -> custom name box, currency, PDF
+            $('category').addEventListener('change', () => handleCategoryChange(true));
+            $('currency-select').addEventListener('change', handleCurrencyChange);
+            $('custom-currency-input').addEventListener('input', handleCustomSymbolInput);
+            $('download-pdf-btn').addEventListener('click', downloadPDF);
+
+            // Search + list actions
+            $('search-input').addEventListener('input', handleSearchInput);
+            $('search-clear').addEventListener('click', clearSearch);
+            $('transaction-list').addEventListener('click', handleListClick);
+
+            // Budget
+            $('budget-btn').addEventListener('click', openBudgetModal);
+            $('close-budget').addEventListener('click', closeBudgetModal);
+            $('budget-form').addEventListener('submit', handleBudgetSubmit);
+            $('budget-remove').addEventListener('click', handleBudgetRemove);
+
+            // Header: theme + settings
+            $('theme-btn').addEventListener('click', toggleTheme);
+            $('settings-btn').addEventListener('click', openSettings);
+            $('close-settings').addEventListener('click', closeSettings);
+
+            // PIN settings + modal
+            $('pin-set-btn').addEventListener('click', () => openPinModal('set'));
+            $('pin-change-btn').addEventListener('click', () => openPinModal('change'));
+            $('pin-disable-btn').addEventListener('click', () => openPinModal('disable'));
+            $('pin-form').addEventListener('submit', handlePinSubmit);
+            $('cancel-pin').addEventListener('click', closePinModal);
+            document.querySelectorAll('.pin-input').forEach(inp => {
+                inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); });
             });
 
-            // Data Backup buttons
-            document.getElementById('export-json-btn').addEventListener('click', exportJSON);
-            document.getElementById('import-json-btn').addEventListener('click', () => {
-                document.getElementById('import-file-input').click();
+            // Lock screen
+            buildPinPad();
+            $('pin-pad').addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-key]');
+                if (btn) { vibrate([8]); pressPinKey(btn.dataset.key); }
             });
-            document.getElementById('import-file-input').addEventListener('change', (e) => {
-                if (e.target.files.length > 0) {
-                    importJSON(e.target.files[0]);
-                }
-            });
-            document.getElementById('download-csv-btn').addEventListener('click', downloadCSV);
+            $('forgot-pin-btn').addEventListener('click', () => showOverlay('forgot-modal'));
+            $('cancel-forgot').addEventListener('click', () => hideOverlay('forgot-modal'));
+            $('confirm-forgot').addEventListener('click', handleForgotConfirm);
 
             // Navigation (mobile)
-            document.getElementById('nav-summary').addEventListener('click', () => {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-            document.getElementById('nav-history').addEventListener('click', () => {
-                document.getElementById('transaction-list').scrollIntoView({ behavior: 'smooth' });
-            });
+            $('nav-summary').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            $('nav-history').addEventListener('click', scrollToHistory);
 
-            // Keyboard shortcuts
+            // Keyboard
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    closeModal();
-                    closeDeleteModal();
-                    closeResetModal();
+                if (isLocked) {
+                    if (/^\d$/.test(e.key) || e.key === 'Backspace') pressPinKey(e.key);
+                    return;
                 }
+                if (e.key === 'Escape') closeAllOverlays();
                 if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
                     e.preventDefault();
                     openModal();
                 }
             });
 
-            // Prevent zoom on input focus (iOS)
-            document.addEventListener('touchstart', () => {}, { passive: true });
+            // Re-lock when coming back after a while
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    hiddenAt = Date.now();
+                } else if (settings.pinHash && !isLocked && hiddenAt && Date.now() - hiddenAt > PIN_RELOCK_MS) {
+                    lockApp();
+                }
+            });
+
+            // Keep amounts fitted
+            window.addEventListener('resize', fitAmounts);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAmounts);
         }
 
-        // Start the app
+        async function init() {
+            lucide.createIcons();
+            bindEvents();
+
+            try {
+                await Store.init();
+                await loadSettings();
+                await migrateFromLocalStorage().then((n) => {
+                    if (n > 0) setTimeout(() => showToast(`${n} old transaction${n !== 1 ? 's' : ''} moved to secure storage`, 'success'), 600);
+                });
+                transactions = (await Store.loadAll()).map(normalizeTransaction).filter(Boolean);
+
+                // Ask the browser not to evict our data
+                if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+            } catch (e) {
+                console.error('Failed to initialise storage:', e);
+                showToast('Failed to load saved data', 'error');
+            }
+
+            // Theme: saved choice wins, otherwise keep what the early script picked
+            if (settings.theme === 'dark' || settings.theme === 'light') applyTheme(settings.theme);
+            if (!CURRENCIES[settings.currency]) settings.currency = 'INR';
+            buildCurrencySelect();
+            applyCurrencyUI();
+
+            document.body.classList.remove('booting');
+
+            if (settings.pinHash) {
+                lockApp();              // content is rendered only after a correct PIN
+            } else {
+                appRendered = true;
+                renderAll();
+                handleLaunchAction();
+            }
+        }
+
         init();
 
-        // Register Service Worker for PWA
+        // Service Worker only for the browser/PWA build (never inside the Android app)
         var cap = window.Capacitor;
         var isNative = !!(cap && cap.getPlatform && cap.getPlatform() !== "web") || location.protocol === "file:";
         if ("serviceWorker" in navigator) {
@@ -1205,18 +2879,8 @@
           }
         }
 
-        // Handle "Add to Home Screen" prompt
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            // Optionally show custom install button
-            console.log('[PWA] Install prompt available');
-        });
-
         // Detect standalone mode
-        if (window.matchMedia('(display-mode: standalone)').match || window.navigator.standalone) {
-            console.log('[PWA] Running in standalone mode');
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
             document.body.classList.add('pwa-standalone');
         }
     </script>
