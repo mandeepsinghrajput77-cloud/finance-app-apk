@@ -3029,71 +3029,52 @@ setInterval(() => { if (!document.hidden && appRendered) drainAuto(); }, 5000);
 </script>
 <script src="ads-config.js"></script>
 <script>
-/* ===== Rewarded ad before PDF/CSV (never blocks offline) ===== */
-const AD_TEST_ID = 'ca-app-pub-3940256099942544/5224354917';
-const AD_UNIT = window.REWARDED_AD_UNIT_ID || AD_TEST_ID;
-const AdPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-let adsInit = null, adBusy = false, adDownload = null;
+/* ===== Start.io Rewarded ad before PDF/CSV (never blocks offline) ===== */
+let adBusy = false, addDownload = null;
 
-function initAds() {
-    if (!adsInit) adsInit = (async () => {
-        const ad = AdPlugin();
-        await ad.initialize();
-        try {   // consent form (only shown where the law needs it, e.g. EU)
-            const c = await ad.requestConsentInfo();
-            if (c.isConsentFormAvailable && c.status === 'REQUIRED') await ad.showConsentForm();
-        } catch (e) { console.warn(e); }
-    })().catch(e => { adsInit = null; throw e; });
-    return adsInit;
-}
-const within = (p, ms) => new Promise((ok, no) => {
-    const t = setTimeout(() => no(new Error('ad timeout')), ms);
-    p.then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); });
-});
-
-// resolves true = give the file (rewarded or ad unavailable), false = user closed the ad early
-async function runRewardedAd() {
-    const ad = AdPlugin(), handles = [];
-    let rewarded = false, done, startTimer;
-    const result = new Promise(r => { done = r; });
-    try {
-        await within((async () => {
-            await initAds();
-            await ad.prepareRewardVideoAd({ adId: AD_UNIT, isTesting: AD_UNIT === AD_TEST_ID, npa: true });
-        })(), 3000);
-        const on = async (name, fn) => handles.push(await ad.addListener(name, fn));
-        await on('onRewardedVideoAdShowed', () => clearTimeout(startTimer));
-        await on('onRewardedVideoAdReward', () => { rewarded = true; });
-        await on('onRewardedVideoAdDismissed', () => setTimeout(() => done(rewarded), 300));
-        await on('onRewardedVideoAdFailedToShow', () => done(true));
-        startTimer = setTimeout(() => done(true), 3000);
-        ad.showRewardVideoAd().then(() => { rewarded = true; }, () => done(true));
-        return await result;
-    } catch (e) {
-        console.warn('Ad skipped:', e);
-        return true;
-    } finally {
-        clearTimeout(startTimer);
-        handles.forEach(h => h.remove());
+function runRewardedAd() {
+  return new Promise((resolve) => {
+    if (!window.StartIoBridge || typeof window.StartIoBridge.showRewarded !== "function") {
+      resolve(true);
+      return;
     }
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      window.onStartIoRewardResult = null;
+      resolve(!!ok);
+    };
+    const timer = setTimeout(() => finish(true), 8000);
+    window.onStartIoRewardResult = (ok) => finish(ok);
+    try {
+      window.StartIoBridge.showRewarded();
+    } catch (e) {
+      finish(true);
+    }
+  });
 }
+
 function gatedDownload(fn) {
-    if (adBusy) return;
-    if (!transactions.length || !AdPlugin() || !navigator.onLine) return fn();
-    adDownload = fn;
-    initAds().catch(console.warn);
-    showOverlay('ad-modal');
+  if (adBusy) return;
+  if (!transactions.length || !window.StartIoBridge || !navigator.onLine) return fn();
+  addDownload = fn;
+  showOverlay('ad-modal');
 }
+
 $('ad-cancel').addEventListener('click', () => hideOverlay('ad-modal'));
 $('ad-watch').addEventListener('click', async () => {
-    if (adBusy) return;
-    adBusy = true;
-    hideOverlay('ad-modal');
-    showToast('Ad लोड हो रहा है…', 'info');
-    try {
-        if (await runRewardedAd()) await adDownload();
-        else showToast('डाउनलोड के लिए पूरा Ad देखें', 'info');
-    } finally { adBusy = false; }
+  if (adBusy) return;
+  adBusy = true;
+  hideOverlay('ad-modal');
+  showToast('Ad लोड हो रहा है...', 'info');
+  try {
+    if (await runRewardedAd()) await addDownload();
+    else showToast('डाउनलोड के लिए पूरा Ad देखें', 'info');
+  } finally {
+    adBusy = false;
+  }
 });
 </script>
 </body>
