@@ -3029,52 +3029,36 @@ setInterval(() => { if (!document.hidden && appRendered) drainAuto(); }, 5000);
 </script>
 <script src="ads-config.js"></script>
 <script>
-/* ===== Start.io Rewarded ad before PDF/CSV (never blocks offline) ===== */
-let adBusy = false, addDownload = null;
+/* ===== Start.io rewarded ad before PDF/CSV (never blocks offline) ===== */
+const AdPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StartIo;
+let adBusy = false, adDownload = null;
 
-function runRewardedAd() {
-  return new Promise((resolve) => {
-    if (!window.StartIoBridge || typeof window.StartIoBridge.showRewarded !== "function") {
-      resolve(true);
-      return;
-    }
-    let settled = false;
-    const finish = (ok) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      window.onStartIoRewardResult = null;
-      resolve(!!ok);
-    };
-    const timer = setTimeout(() => finish(true), 8000);
-    window.onStartIoRewardResult = (ok) => finish(ok);
+// true = file de do (rewarded ya ad unavailable), false = user ne ad beech me band kiya
+async function runRewardedAd() {
     try {
-      window.StartIoBridge.showRewarded();
-    } catch (e) {
-      finish(true);
-    }
-  });
+        const r = await Promise.race([
+            AdPlugin().showRewarded({ test: window.STARTIO_TEST !== false }),
+            new Promise((_, no) => setTimeout(() => no(new Error('ad timeout')), 120000))
+        ]);
+        return r.status !== 'closed';
+    } catch (e) { console.warn('Ad skipped:', e); return true; }
 }
-
 function gatedDownload(fn) {
-  if (adBusy) return;
-  if (!transactions.length || !window.StartIoBridge || !navigator.onLine) return fn();
-  addDownload = fn;
-  showOverlay('ad-modal');
+    if (adBusy) return;
+    if (!transactions.length || !AdPlugin() || !navigator.onLine) return fn();
+    adDownload = fn;
+    showOverlay('ad-modal');
 }
-
 $('ad-cancel').addEventListener('click', () => hideOverlay('ad-modal'));
 $('ad-watch').addEventListener('click', async () => {
-  if (adBusy) return;
-  adBusy = true;
-  hideOverlay('ad-modal');
-  showToast('Ad लोड हो रहा है...', 'info');
-  try {
-    if (await runRewardedAd()) await addDownload();
-    else showToast('डाउनलोड के लिए पूरा Ad देखें', 'info');
-  } finally {
-    adBusy = false;
-  }
+    if (adBusy) return;
+    adBusy = true;
+    hideOverlay('ad-modal');
+    showToast('Ad लोड हो रहा है…', 'info');
+    try {
+        if (await runRewardedAd()) await adDownload();
+        else showToast('डाउनलोड के लिए पूरा Ad देखें', 'info');
+    } finally { adBusy = false; }
 });
 </script>
 </body>

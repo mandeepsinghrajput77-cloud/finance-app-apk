@@ -51,6 +51,11 @@ public class PayListener extends NotificationListenerService {
         }
     }
 
+    private int smallIcon() {
+        int id = getResources().getIdentifier("ic_stat_finance", "drawable", getPackageName());
+        return id != 0 ? id : android.R.drawable.ic_dialog_info;
+    }
+
     private void alert(SharedPreferences p, String[] r, double spent) {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26)
@@ -60,7 +65,7 @@ public class PayListener extends NotificationListenerService {
         String msg = s + r[1] + (r[0].equals("expense") ? " खर्च" : " आय") + " दर्ज" + (r[2].isEmpty() ? "" : " (" + r[2] + ")");
         if (budget > 0) msg += String.format(Locale.US, "। बजट में %s%.2f बचे हैं", s, budget - spent);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, PREFS) : new Notification.Builder(this);
-        b.setSmallIcon(getApplicationInfo().icon).setContentTitle("Finance Tracker").setContentText(msg)
+        b.setSmallIcon(smallIcon()).setContentTitle("Finance Tracker").setContentText(msg)
             .setStyle(new Notification.BigTextStyle().bigText(msg)).setAutoCancel(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE);
         try { nm.notify((int) System.currentTimeMillis(), b.build()); } catch (SecurityException ignored) { }
