@@ -39,6 +39,9 @@ jobs:
       - name: Capacitor sync
         run: npx cap sync android
 
+      - name: Setup AutoTrack + AdMob
+        run: node native/setup-android.js
+
       - name: Verify web assets were copied into Android project
         run: |
           test -f android/app/src/main/assets/public/index.html || { echo "index.html Android assets me nahi mili"; exit 1; }

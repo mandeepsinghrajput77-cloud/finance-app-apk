@@ -96,11 +96,28 @@
         }
 
         /* ---------- Segmented period filter ---------- */
-        .seg { display: flex; gap: 4px; background: #f1f5f9; padding: 4px; border-radius: 12px; }
+        .seg { display: flex; gap: 2px; background: #f1f5f9; padding: 4px; border-radius: 12px; overflow-x: auto; scrollbar-width: none; }
+        .seg::-webkit-scrollbar { display: none; }
         .seg button {
-            flex: 1; min-width: 0; padding: 7px 2px; font-size: 11px; font-weight: 600;
+            flex: 1 0 auto; padding: 8px 9px; font-size: 11px; font-weight: 600;
             color: #64748b; border-radius: 9px; transition: all .15s; white-space: nowrap;
         }
+        .period-row { display: flex; gap: 8px; align-items: stretch; }
+        .period-row .seg { flex: 1; min-width: 0; }
+        .date-btn {
+            position: relative; flex: 0 0 44px; width: 44px; border-radius: 12px; background: #f1f5f9;
+            color: #64748b; display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .date-btn.active { background: #16a34a; color: #fff; }
+        .date-btn input {
+            position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+            margin: 0; padding: 0; border: 0; min-width: 0;
+        }
+        .day-chip {
+            display: inline-flex; align-items: center; gap: 8px; background: #dcfce7; color: #166534;
+            border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 12px; font-weight: 600;
+        }
+        .day-chip button { width: 20px; height: 20px; border-radius: 50%; background: rgba(22,101,52,.15); line-height: 1; font-size: 11px; }
         .seg button.active { background: #fff; color: #15803d; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 
         /* ---------- Budget progress ---------- */
@@ -198,6 +215,10 @@
         html.dark ::-webkit-scrollbar-track { background: #1e293b; }
         html.dark ::-webkit-scrollbar-thumb { background: #475569; }
         html.dark .seg { background: #0f172a; }
+        html.dark .date-btn { background: #0f172a; color: #94a3b8; }
+        html.dark .date-btn.active { background: #16a34a; color: #fff; }
+        html.dark .day-chip { background: rgba(34,197,94,.2); color: #86efac; }
+        html.dark .day-chip button { background: rgba(134,239,172,.2); }
         html.dark .seg button { color: #94a3b8; }
         html.dark .seg button.active { background: #334155; color: #4ade80; }
         html.dark .budget-track { background: #334155; }
@@ -218,6 +239,11 @@
         html.dark .pin-pad .ghost { background: transparent; border-color: transparent; }
         html.dark .forgot-link { color: #94a3b8; }
     </style>
+<style>
+.loan-btn{padding:.45rem .75rem;border-radius:.75rem;border:1px solid #10B981;color:#10B981;font-size:.8rem;font-weight:600}
+.loan-tab{flex:1;padding:.6rem;border-radius:.75rem;border:1px solid #10B981;color:#10B981;font-size:.8rem;font-weight:600}
+.loan-tab.on{background:#10B981;color:#fff}.chk,.sw{accent-color:#10B981;width:1.2rem;height:1.2rem}
+</style>
 </head>
 <body class="bg-slate-50 min-h-screen booting">
     <!-- Toast Container -->
@@ -280,11 +306,23 @@
             </div>
 
             <!-- Period filter (Summary) -->
-            <div id="period-tabs" class="seg" role="tablist" aria-label="Summary period">
-                <button type="button" data-period="month" role="tab">This Month</button>
-                <button type="button" data-period="last" role="tab">Last Month</button>
-                <button type="button" data-period="year" role="tab">This Year</button>
-                <button type="button" data-period="all" role="tab">All Time</button>
+            <div>
+                <div class="period-row">
+                    <div id="period-tabs" class="seg" role="tablist" aria-label="Summary period">
+                        <button type="button" data-period="today" role="tab">Today</button>
+                        <button type="button" data-period="month" role="tab">This Month</button>
+                        <button type="button" data-period="last" role="tab">Last Month</button>
+                        <button type="button" data-period="year" role="tab">This Year</button>
+                        <button type="button" data-period="all" role="tab">All Time</button>
+                    </div>
+                    <label id="day-picker-btn" class="date-btn" title="Pick a specific day">
+                        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                        <input type="date" id="day-picker" aria-label="Pick a specific day">
+                    </label>
+                </div>
+                <div id="day-chip-wrap" class="hidden mt-2">
+                    <span class="day-chip"><span id="day-chip-text"></span><button type="button" id="day-chip-clear" aria-label="Clear selected day">✕</button></span>
+                </div>
             </div>
 
             <!-- Balance Cards -->
@@ -345,6 +383,8 @@
                     <p id="budget-month" class="text-xs text-slate-400 mt-1"></p>
                 </div>
             </div>
+
+            <button id="udhaar-open" type="button" class="loan-btn w-full" style="padding:.75rem">🤝 Udhaar / Loans</button>
 
             <!-- Add Transaction Button -->
             <button
@@ -414,6 +454,14 @@
                             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                             Download CSV
                         </button>
+                        <button
+                            id="download-pdf-btn"
+                            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition-colors flex items-center gap-2"
+                            aria-label="Download PDF statement"
+                        >
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            Download PDF
+                        </button>
                     </div>
                 </div>
 
@@ -431,16 +479,24 @@
                         >
                         <button id="search-clear" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-slate-400 hover:text-slate-600" aria-label="Clear search">✕</button>
                     </div>
-                    <select
-                        id="history-period"
-                        class="w-full px-3 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500"
-                        aria-label="Filter history by period"
-                    >
-                        <option value="month">This Month</option>
-                        <option value="last">Last Month</option>
-                        <option value="year">This Year</option>
-                        <option value="all">All Time</option>
-                    </select>
+                    <div class="flex gap-2">
+                        <select
+                            id="history-period"
+                            class="flex-1 min-w-0 px-3 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500"
+                            aria-label="Filter history by period"
+                        >
+                            <option value="today">Today</option>
+                            <option value="month">This Month</option>
+                            <option value="last">Last Month</option>
+                            <option value="year">This Year</option>
+                            <option value="all">All Time</option>
+                            <option value="day" hidden>Selected day</option>
+                        </select>
+                        <label id="history-day-btn" class="date-btn" style="min-height:42px" title="Pick a specific day">
+                            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                            <input type="date" id="history-day-picker" aria-label="Pick a specific day">
+                        </label>
+                    </div>
                 </div>
 
                 <div id="transaction-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
@@ -470,6 +526,7 @@
                     <i data-lucide="plus-circle" class="w-6 h-6"></i>
                     <span class="text-xs">Add</span>
                 </button>
+                <button id="nav-udhaar" class="flex flex-col items-center gap-1 text-slate-500"><i data-lucide="hand-coins" class="w-6 h-6"></i><span class="text-xs">Udhaar</span></button>
                 <button id="nav-history" class="flex flex-col items-center gap-1 text-slate-500">
                     <i data-lucide="list" class="w-6 h-6"></i>
                     <span class="text-xs">History</span>
@@ -508,9 +565,9 @@
                 </div>
 
                 <div>
-                    <label for="amount" class="block text-sm font-medium text-slate-700 mb-2">Amount (₹)</label>
+                    <label for="amount" class="block text-sm font-medium text-slate-700 mb-2">Amount (<span data-currency-symbol>₹</span>)</label>
                     <div class="relative">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg font-semibold">₹</span>
+                        <span data-currency-symbol class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg font-semibold">₹</span>
                         <input
                             type="number" id="amount" name="amount" placeholder="0.00" step="0.01" min="0.01" inputmode="decimal" required
                             class="w-full pl-8 pr-4 py-3.5 text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/20 transition-all"
@@ -528,6 +585,17 @@
                     >
                         <option value="">Select a category</option>
                     </select>
+                    <div id="custom-category-wrap" class="hidden mt-3">
+                        <label for="custom-category" class="block text-sm font-medium text-slate-700 mb-2">Custom category name</label>
+                        <input
+                            type="text" id="custom-category" maxlength="30" list="custom-category-list" autocomplete="off"
+                            placeholder="e.g. Rent, Pets, Gym..."
+                            class="w-full px-4 py-3.5 text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-500/20 transition-all"
+                            aria-label="Custom category name"
+                        >
+                        <datalist id="custom-category-list"></datalist>
+                        <p class="text-xs text-slate-500 mt-1">Leave empty to keep it as plain "Other".</p>
+                    </div>
                 </div>
 
                 <div>
@@ -538,6 +606,11 @@
                         aria-label="Transaction description"
                     >
                 </div>
+
+                <div>
+  <label class="flex items-center gap-2 text-sm font-medium text-slate-700"><input id="loan-check" type="checkbox" class="chk"> Mark as Loan / Udhaar</label>
+  <input id="loan-person" type="text" maxlength="40" placeholder="व्यक्ति का नाम" class="hidden mt-2 w-full px-4 py-3 bg-slate-50 text-slate-900 border border-slate-200 rounded-xl">
+</div>
 
                 <div>
                     <label for="date" class="block text-sm font-medium text-slate-700 mb-2">Date</label>
@@ -590,9 +663,9 @@
             </div>
             <form id="budget-form" class="space-y-4">
                 <div>
-                    <label for="budget-input" class="block text-sm font-medium text-slate-700 mb-2">Spending limit per month (₹)</label>
+                    <label for="budget-input" class="block text-sm font-medium text-slate-700 mb-2">Spending limit per month (<span data-currency-symbol>₹</span>)</label>
                     <div class="relative">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg font-semibold">₹</span>
+                        <span data-currency-symbol class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg font-semibold">₹</span>
                         <input
                             type="number" id="budget-input" min="1" step="1" inputmode="numeric" placeholder="e.g. 20000"
                             class="w-full pl-8 pr-4 py-3.5 text-lg text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:border-primary-500 focus:bg-white transition-all"
@@ -620,6 +693,16 @@
 
             <div class="space-y-4">
                 <div class="rounded-2xl border border-slate-200 p-4">
+                    <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="coins" class="w-4 h-4 text-primary-600"></i> Currency</h3>
+                    <select id="currency-select" class="w-full mt-3 px-3 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl" aria-label="Currency"></select>
+                    <div id="custom-currency-wrap" class="hidden mt-2">
+                        <input id="custom-currency-input" type="text" maxlength="4" autocomplete="off" placeholder="Your symbol, e.g. Rs or ৳"
+                            class="w-full px-3 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl" aria-label="Custom currency symbol">
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2">Applies to the whole app, CSV and PDF. Only the symbol changes, amounts are not converted.</p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 p-4">
                     <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-primary-600"></i> PIN Lock</h3>
                     <p id="pin-status" class="text-sm text-slate-500 mt-1">PIN lock is off.</p>
                     <div class="flex flex-wrap gap-2 mt-3">
@@ -630,6 +713,13 @@
                 </div>
 
                 <div class="rounded-2xl border border-slate-200 p-4">
+  <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-primary-600"></i> Auto-Track Payment Notifications</h3>
+  <p class="text-xs text-slate-400 mt-1">Payment notifications और bank SMS आपके फ़ोन में ही पढ़े जाते हैं, कहीं भेजे नहीं जाते।</p>
+  <label class="flex items-center justify-between mt-3"><span id="auto-status" class="text-sm text-slate-500">Off</span><input id="auto-toggle" type="checkbox" class="sw"></label>
+  <button id="auto-access" type="button" class="loan-btn mt-3">Notification Access खोलें</button>
+</div>
+
+                <div class="rounded-2xl border border-slate-200 p-4">
                     <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="database-backup" class="w-4 h-4 text-primary-600"></i> Backup</h3>
                     <p id="last-backup-text" class="text-sm text-slate-500 mt-1">No backup yet.</p>
                     <p class="text-xs text-slate-400 mt-1">You will be reminded every 15 days.</p>
@@ -638,7 +728,7 @@
 
                 <div class="rounded-2xl border border-slate-200 p-4">
                     <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-primary-600"></i> Privacy</h3>
-                    <p class="text-sm text-slate-500 mt-1">Everything stays on this device. No internet, account or server is used.</p>
+                    <p class="text-sm text-slate-500 mt-1">Your finance data stays on this device. Internet is used only to show an optional ad before PDF/CSV download.</p>
                     <a href="privacy.html" class="inline-block mt-2 text-sm font-medium text-primary-600 underline">Privacy Policy</a>
                 </div>
             </div>
@@ -646,6 +736,25 @@
     </div>
 
     <!-- PIN Setup / Change / Disable Modal -->
+    <div id="udhaar-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true">
+ <div class="bg-white rounded-2xl p-5 space-y-3" style="width:min(94vw,28rem);margin:8vh auto;max-height:84vh;overflow:auto">
+  <h3 class="text-lg font-semibold text-slate-900">Udhaar / Loans</h3>
+  <div class="flex gap-2"><button id="loan-get" type="button" class="loan-tab"></button><button id="loan-pay" type="button" class="loan-tab"></button></div>
+  <p class="text-center text-sm text-slate-500">कुल बकाया</p><p id="loan-total" class="text-center text-2xl font-bold text-primary-600"></p>
+  <div id="loan-list" class="space-y-2"></div><button id="udhaar-close" type="button" class="loan-btn w-full">Close</button>
+ </div></div>
+    <div id="loan-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true">
+ <div class="bg-white rounded-2xl p-5 space-y-3" style="width:min(94vw,28rem);margin:8vh auto;max-height:84vh;overflow:auto">
+  <h3 class="text-lg font-semibold text-slate-900">Loan / Udhaar</h3>
+  <input id="loan-name" type="text" maxlength="40" placeholder="व्यक्ति का नाम" class="w-full px-4 py-3 bg-slate-50 text-slate-900 border border-slate-200 rounded-xl">
+  <div class="flex gap-2"><button id="loan-save" type="button" class="loan-tab on">Save</button><button id="loan-remove" type="button" class="loan-btn hidden">Remove</button><button id="loan-cancel" type="button" class="loan-btn">Cancel</button></div>
+ </div></div>
+    <div id="ad-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true">
+ <div class="bg-white rounded-2xl p-5 space-y-3" style="width:min(94vw,24rem);margin:30vh auto">
+  <h3 class="text-lg font-semibold text-slate-900">Download</h3>
+  <p class="text-sm text-slate-500">एक छोटा Ad पूरा देखने के बाद फ़ाइल अपने-आप डाउनलोड होगी।</p>
+  <div class="flex gap-2"><button id="ad-watch" type="button" class="loan-tab on">Watch a short Ad to Download</button><button id="ad-cancel" type="button" class="loan-btn">Cancel</button></div>
+ </div></div>
     <div id="pin-modal" class="overlay fixed inset-0 bg-black/50 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
         <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 modal-enter max-w-md mx-auto">
             <h3 id="pin-modal-title" class="text-lg font-semibold text-slate-900 mb-4">Set PIN</h3>
@@ -704,10 +813,21 @@
         const BUDGET_WARN_PCT = 80;
 
         const PERIOD_LABELS = {
+            today: 'Today',
             month: 'This Month',
             last: 'Last Month',
             year: 'This Year',
             all: 'All Time'
+        };
+
+        const CURRENCIES = {
+            INR: { symbol: '₹', label: '₹  INR - Indian Rupee', locale: 'en-IN' },
+            USD: { symbol: '$', label: '$  USD - US Dollar', locale: 'en-US' },
+            EUR: { symbol: '€', label: '€  EUR - Euro', locale: 'en-US' },
+            GBP: { symbol: '£', label: '£  GBP - Pound Sterling', locale: 'en-US' },
+            AED: { symbol: 'AED', label: 'AED - UAE Dirham', locale: 'en-US' },
+            JPY: { symbol: '¥', label: '¥  JPY - Yen / Yuan', locale: 'en-US' },
+            CUSTOM: { symbol: '', label: 'Custom symbol...', locale: 'en-US' }
         };
 
         const EXPENSE_CATEGORIES = [
@@ -729,17 +849,30 @@
             { id: 'other-income', name: 'Other', icon: 'more-horizontal', color: 'category-other-income' },
         ];
 
-        const CHART_COLORS = [
-            '#ef4444', '#f97316', '#f59e0b', '#eab308',
-            '#84cc16', '#22c55e', '#10b981', '#14b8a6',
-            '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1',
-            '#8b5cf6', '#a855f7', '#d946ef', '#ec4899'
+        // Every built-in expense category has its own fixed, clearly different colour.
+        const FIXED_CATEGORY_COLORS = {
+            food: '#f97316',
+            transport: '#2563eb',
+            shopping: '#ec4899',
+            bills: '#14b8a6',
+            health: '#ef4444',
+            entertainment: '#a855f7',
+            education: '#eab308',
+            other: '#64748b'
+        };
+
+        // Custom categories get the next unused colour from this pool (then generated hues). Saved, so it never changes.
+        const CUSTOM_COLOR_POOL = [
+            '#84cc16', '#16a34a', '#0891b2', '#92400e', '#c026d3', '#1e3a8a', '#9f1239',
+            '#4d7c0f', '#38bdf8', '#5b21b6', '#a16207', '#6ee7b7', '#fb7185', '#334155'
         ];
 
         const DEFAULT_SETTINGS = {
             monthlyBudget: 0,
             theme: null,
-            period: 'all',
+            currency: 'INR',
+            customCurrencySymbol: '',
+            customCategoryColors: {},
             pinHash: null,
             pinSalt: null,
             failCount: 0,
@@ -764,6 +897,8 @@
         let pinMode = null;
         let lockTicker = null;
         let searchTimer = null;
+        let view = { period: 'month', day: null };   // always opens on "This Month"
+        let chartEntries = [];
 
         const $ = (id) => document.getElementById(id);
 
@@ -916,8 +1051,11 @@
                 id, type, amount, category, date,
                 description: typeof t.description === 'string' ? t.description.slice(0, 100) : ''
             };
+            if (t.loan && typeof t.loan.person === 'string' && t.loan.person) out.loan = { person: t.loan.person.slice(0, 40), settled: !!t.loan.settled };
             if (t.createdAt) out.createdAt = t.createdAt;
             if (t.updatedAt) out.updatedAt = t.updatedAt;
+            const custom = cleanCustomName(t.customCategory);
+            if (custom && (category === 'other' || category === 'other-income')) out.customCategory = custom;
             return out;
         }
 
@@ -961,20 +1099,80 @@
             ));
         }
 
-        function formatCurrency(amount) {
-            return new Intl.NumberFormat('en-IN', {
-                style: 'currency',
-                currency: 'INR',
+        function cleanCustomName(v) {
+            return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 30);
+        }
+
+        function cleanSymbol(v) {
+            return String(v == null ? '' : v).trim().slice(0, 4);
+        }
+
+        function getCurrencySymbol() {
+            if (settings.currency === 'CUSTOM') return cleanSymbol(settings.customCurrencySymbol) || '¤';
+            return (CURRENCIES[settings.currency] || CURRENCIES.INR).symbol;
+        }
+
+        function getCurrencyCode() {
+            return CURRENCIES[settings.currency] && settings.currency !== 'CUSTOM' ? settings.currency : 'CUSTOM';
+        }
+
+        function getNumberLocale() {
+            return (CURRENCIES[settings.currency] || CURRENCIES.INR).locale;
+        }
+
+        function formatNumber(n) {
+            return new Intl.NumberFormat(getNumberLocale(), {
                 minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-            }).format(amount);
+                maximumFractionDigits: 2
+            }).format(n);
+        }
+
+        function formatCurrency(amount) {
+            const sym = getCurrencySymbol();
+            const gap = sym.length > 1 ? '\u00A0' : '';
+            return `${amount < 0 ? '-' : ''}${sym}${gap}${formatNumber(Math.abs(amount))}`;
         }
 
         function formatCurrencyCompact(amount) {
-            if (amount >= 10000000) return `₹${(amount / 10000000).toFixed(1)}Cr`;
-            if (amount >= 100000) return `₹${(amount / 100000).toFixed(1)}L`;
-            if (amount >= 1000) return `₹${(amount / 1000).toFixed(1)}K`;
+            const sym = getCurrencySymbol();
+            const gap = sym.length > 1 ? '\u00A0' : '';
+            const out = (v, suffix) => `${sym}${gap}${v.toFixed(1)}${suffix}`;
+            if (getNumberLocale() === 'en-IN') {
+                if (amount >= 10000000) return out(amount / 10000000, 'Cr');
+                if (amount >= 100000) return out(amount / 100000, 'L');
+            } else {
+                if (amount >= 1000000000) return out(amount / 1000000000, 'B');
+                if (amount >= 1000000) return out(amount / 1000000, 'M');
+            }
+            if (amount >= 1000) return out(amount / 1000, 'K');
             return formatCurrency(amount);
+        }
+
+        function buildCurrencySelect() {
+            $('currency-select').innerHTML = Object.entries(CURRENCIES)
+                .map(([code, c]) => `<option value="${code}">${escapeHtml(c.label)}</option>`).join('');
+        }
+
+        // Updates every static currency symbol + input padding
+        function applyCurrencyUI() {
+            const sym = getCurrencySymbol();
+            document.querySelectorAll('[data-currency-symbol]').forEach((el) => { el.textContent = sym; });
+            const pad = `calc(1.15rem + ${(sym.length * 0.68).toFixed(2)}em)`;
+            $('amount').style.paddingLeft = pad;
+            $('budget-input').style.paddingLeft = pad;
+        }
+
+        function handleCurrencyChange(e) {
+            const code = CURRENCIES[e.target.value] ? e.target.value : 'INR';
+            saveSetting('currency', code);
+            $('custom-currency-wrap').classList.toggle('hidden', code !== 'CUSTOM');
+            if (code === 'CUSTOM') setTimeout(() => $('custom-currency-input').focus(), 50);
+            renderAll();
+        }
+
+        function handleCustomSymbolInput(e) {
+            saveSetting('customCurrencySymbol', cleanSymbol(e.target.value));
+            renderAll();
         }
 
         function round2(n) { return Math.round(n * 100) / 100; }
@@ -1079,55 +1277,109 @@
             const next = currentTheme() === 'dark' ? 'light' : 'dark';
             applyTheme(next);
             saveSetting('theme', next);
+            if (appRendered) updateChart();
             vibrate([10]);
         }
 
         // ============================================
         // PERIOD FILTER
         // ============================================
-        function inPeriod(t, period) {
-            if (period === 'all') return true;
+        function lastDayOfMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+
+        function getPeriodRange(period = view.period, day = view.day) {
             const now = new Date();
             const y = now.getFullYear();
             const m = now.getMonth();
-            if (period === 'month') return t.date.slice(0, 7) === monthKey(y, m);
+            const monthName = (yy, mm) => new Date(yy, mm, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+
+            if (period === 'today') {
+                const t = getTodayDateString();
+                return { start: t, end: t, label: formatDisplayDate(t), tag: t, short: 'Today' };
+            }
+            if (period === 'day' && day) {
+                return { start: day, end: day, label: formatDisplayDate(day), tag: day, short: formatDisplayDate(day) };
+            }
+            if (period === 'month') {
+                const k = monthKey(y, m);
+                return { start: `${k}-01`, end: `${k}-${pad2(lastDayOfMonth(y, m))}`, label: monthName(y, m), tag: k, short: 'This Month' };
+            }
             if (period === 'last') {
                 const d = new Date(y, m - 1, 1);
-                return t.date.slice(0, 7) === monthKey(d.getFullYear(), d.getMonth());
+                const ly = d.getFullYear();
+                const lm = d.getMonth();
+                const k = monthKey(ly, lm);
+                return { start: `${k}-01`, end: `${k}-${pad2(lastDayOfMonth(ly, lm))}`, label: monthName(ly, lm), tag: k, short: 'Last Month' };
             }
-            if (period === 'year') return t.date.slice(0, 4) === String(y);
-            return true;
+            if (period === 'year') {
+                return { start: `${y}-01-01`, end: `${y}-12-31`, label: `Year ${y}`, tag: String(y), short: 'This Year' };
+            }
+            return { start: null, end: null, label: 'All Time', tag: 'all', short: 'All Time' };
+        }
+
+        function inRange(t, r) {
+            return (!r.start || t.date >= r.start) && (!r.end || t.date <= r.end);
         }
 
         function getPeriodTransactions() {
-            return transactions.filter(t => inPeriod(t, settings.period));
+            const r = getPeriodRange();
+            return transactions.filter(t => inRange(t, r));
         }
 
-        function setPeriod(period) {
-            if (!PERIOD_LABELS[period]) period = 'all';
-            saveSetting('period', period);
+        function isFilterActive() { return view.period !== 'all'; }
+
+        function refreshPeriodViews() {
             updatePeriodUI();
             updateSummaryCards();
             updateChart();
             renderTransactions();
         }
 
+        function setPeriod(period) {
+            if (!PERIOD_LABELS[period]) period = 'month';
+            view = { period, day: null };
+            refreshPeriodViews();
+        }
+
+        function setDay(dateStr) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) { setPeriod('month'); return; }
+            view = { period: 'day', day: dateStr };
+            refreshPeriodViews();
+        }
+
         function updatePeriodUI() {
             document.querySelectorAll('#period-tabs button').forEach((b) => {
-                const active = b.dataset.period === settings.period;
+                const active = b.dataset.period === view.period;
                 b.classList.toggle('active', active);
                 b.setAttribute('aria-selected', active ? 'true' : 'false');
             });
-            $('history-period').value = settings.period;
-            $('chart-period').textContent = PERIOD_LABELS[settings.period];
+            const dayActive = view.period === 'day' && !!view.day;
+            $('day-picker-btn').classList.toggle('active', dayActive);
+            $('history-day-btn').classList.toggle('active', dayActive);
+            $('day-picker').value = dayActive ? view.day : '';
+            $('history-day-picker').value = dayActive ? view.day : '';
+            $('day-chip-wrap').classList.toggle('hidden', !dayActive);
+            if (dayActive) {
+                const label = formatDisplayDate(view.day);
+                $('day-chip-text').textContent = label;
+                $('history-period').querySelector('option[value="day"]').textContent = label;
+            }
+            $('history-period').value = view.period;
+            $('chart-period').textContent = getPeriodRange().short;
         }
 
         // ============================================
         // BACKUP & EXPORT FUNCTIONS
         // ============================================
-        // Saves a text file. On Android (Capacitor) it uses Filesystem + Share when those
-        // plugins are installed; in a browser it uses a normal download.
-        async function saveFile(filename, content, mime) {
+        function base64ToBlob(b64, mime) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new Blob([bytes], { type: mime });
+        }
+
+        // Saves a file (text, or base64 when opts.base64 is set, e.g. PDF). On Android (Capacitor) it uses
+        // Filesystem + Share when those plugins are installed; in a browser it uses a normal download.
+        async function saveFile(filename, content, mime, opts = {}) {
             const cap = window.Capacitor;
             const native = !!(cap && cap.getPlatform && cap.getPlatform() !== 'web');
             const plugins = (cap && cap.Plugins) || {};
@@ -1135,7 +1387,8 @@
             if (native && plugins.Filesystem && plugins.Share) {
                 try {
                     const written = await plugins.Filesystem.writeFile({
-                        path: filename, data: content, directory: 'CACHE', encoding: 'utf8'
+                        path: filename, data: content, directory: 'CACHE',
+                        ...(opts.base64 ? {} : { encoding: 'utf8' })
                     });
                     await plugins.Share.share({ title: filename, url: written.uri, dialogTitle: 'Save or share file' });
                     return true;
@@ -1149,7 +1402,7 @@
             }
 
             try {
-                const blob = new Blob([content], { type: mime });
+                const blob = opts.base64 ? base64ToBlob(content, mime) : new Blob([content], { type: mime });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -1176,7 +1429,11 @@
                 app: 'finance-tracker',
                 exportedAt: new Date().toISOString(),
                 transactionCount: transactions.length,
-                settings: { monthlyBudget: settings.monthlyBudget || 0 },
+                settings: {
+                    monthlyBudget: settings.monthlyBudget || 0,
+                    currency: settings.currency,
+                    customCurrencySymbol: settings.customCurrencySymbol || ''
+                },
                 transactions: transactions
             };
 
@@ -1216,6 +1473,7 @@
                     const existingIds = new Set(transactions.map(t => t.id));
                     const fresh = valid.filter(t => !existingIds.has(t.id));
                     const duplicateCount = valid.length - fresh.length;
+                    const wasEmpty = transactions.length === 0;
 
                     if (fresh.length && !(await persistTransactions(fresh))) return;
                     transactions = [...transactions, ...fresh];
@@ -1223,6 +1481,13 @@
                     const importedBudget = backup.settings && Number(backup.settings.monthlyBudget);
                     if (importedBudget > 0 && !settings.monthlyBudget) {
                         await saveSetting('monthlyBudget', importedBudget);
+                    }
+                    const importedCurrency = backup.settings && backup.settings.currency;
+                    if (wasEmpty && importedCurrency && CURRENCIES[importedCurrency]) {
+                        await saveSetting('currency', importedCurrency);
+                        if (importedCurrency === 'CUSTOM') {
+                            await saveSetting('customCurrencySymbol', cleanSymbol(backup.settings.customCurrencySymbol));
+                        }
                     }
 
                     renderAll();
@@ -1256,9 +1521,9 @@
             }
 
             const sorted = [...transactions].sort((a, b) => b.date.localeCompare(a.date));
-            const headers = ['Date', 'Type', 'Category', 'Amount (₹)', 'Description'];
+            const headers = ['Date', 'Type', 'Category', `Amount (${getCurrencySymbol()})`, 'Description'];
             const rows = sorted.map(t => {
-                const info = getCategoryInfo(t.category, t.type);
+                const info = getTxCategoryInfo(t);
                 return [
                     t.date,
                     t.type.charAt(0).toUpperCase() + t.type.slice(1),
@@ -1273,6 +1538,331 @@
             if (ok) {
                 showToast('CSV downloaded successfully', 'success');
                 vibrate([30]);
+            }
+        }
+
+        // ============================================
+        // PDF STATEMENT (jsPDF from vendor/, loaded only when needed - 100% offline)
+        // ============================================
+        // Plain Latin text is written as real PDF text. Anything the built-in PDF fonts cannot draw
+        // (rupee sign, euro, Hindi, emoji...) is drawn through the canvas, so it always looks right.
+        const PDF_SCALE = 4;
+        const PDF_FONT_STACK = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif';
+        let jsPdfPromise = null;
+        let pdfMeasureCtx = null;
+
+        function loadJsPDF() {
+            if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+            if (!jsPdfPromise) {
+                jsPdfPromise = new Promise((resolve, reject) => {
+                    const el = document.createElement('script');
+                    el.src = 'vendor/jspdf.umd.min.js';
+                    el.onload = () => (window.jspdf && window.jspdf.jsPDF) ? resolve(window.jspdf.jsPDF) : reject(new Error('jsPDF not found'));
+                    el.onerror = () => reject(new Error('Could not load vendor/jspdf.umd.min.js'));
+                    document.head.appendChild(el);
+                }).catch((e) => { jsPdfPromise = null; throw e; });
+            }
+            return jsPdfPromise;
+        }
+
+        function pdfIsSafe(text) { return /^[\x20-\x7E\u00A0-\u00FF]*$/.test(text); }
+        function pdfCssFont(size, bold) { return `${bold ? 700 : 400} ${size * PDF_SCALE}px ${PDF_FONT_STACK}`; }
+
+        function pdfTextWidth(doc, text, size, bold) {
+            if (pdfIsSafe(text)) {
+                doc.setFont('helvetica', bold ? 'bold' : 'normal');
+                doc.setFontSize(size);
+                return doc.getTextWidth(text);
+            }
+            if (!pdfMeasureCtx) pdfMeasureCtx = document.createElement('canvas').getContext('2d');
+            pdfMeasureCtx.font = pdfCssFont(size, bold);
+            return pdfMeasureCtx.measureText(text).width / PDF_SCALE;
+        }
+
+        function pdfFit(doc, text, maxW, size, bold) {
+            text = String(text);
+            if (pdfTextWidth(doc, text, size, bold) <= maxW) return text;
+            const chars = Array.from(text);
+            while (chars.length > 1 && pdfTextWidth(doc, chars.join('') + '...', size, bold) > maxW) chars.pop();
+            return chars.join('') + '...';
+        }
+
+        function pdfWrap(doc, text, maxW, size, bold, maxLines) {
+            const lines = [];
+            let cur = '';
+            for (let word of String(text).split(/\s+/).filter(Boolean)) {
+                const trial = cur ? cur + ' ' + word : word;
+                if (pdfTextWidth(doc, trial, size, bold) <= maxW) { cur = trial; continue; }
+                if (cur) { lines.push(cur); cur = ''; }
+                while (pdfTextWidth(doc, word, size, bold) > maxW && Array.from(word).length > 1) {
+                    let head = '';
+                    for (const ch of Array.from(word)) {
+                        if (pdfTextWidth(doc, head + ch, size, bold) > maxW) break;
+                        head += ch;
+                    }
+                    if (!head) head = Array.from(word)[0];
+                    lines.push(head);
+                    word = Array.from(word).slice(Array.from(head).length).join('');
+                }
+                cur = word;
+            }
+            if (cur) lines.push(cur);
+            if (!lines.length) lines.push('');
+            if (lines.length > maxLines) {
+                const kept = lines.slice(0, maxLines);
+                kept[maxLines - 1] = pdfFit(doc, lines.slice(maxLines - 1).join(' '), maxW, size, bold);
+                return kept;
+            }
+            return lines;
+        }
+
+        function pdfDraw(doc, text, x, y, o = {}) {
+            text = String(text);
+            if (text === '') return 0;
+            const size = o.size || 9;
+            const bold = !!o.bold;
+            const color = o.color || [15, 23, 42];
+            const w = pdfTextWidth(doc, text, size, bold);
+            let px = x;
+            if (o.align === 'right') px = x - w;
+            else if (o.align === 'center') px = x - w / 2;
+
+            if (pdfIsSafe(text)) {
+                doc.setFont('helvetica', bold ? 'bold' : 'normal');
+                doc.setFontSize(size);
+                doc.setTextColor(color[0], color[1], color[2]);
+                doc.text(text, px, y);
+                return w;
+            }
+
+            const pad = 2;
+            const cw = Math.ceil((w + pad * 2) * PDF_SCALE);
+            const ch = Math.ceil(size * 1.6 * PDF_SCALE);
+            const c = document.createElement('canvas');
+            c.width = cw;
+            c.height = ch;
+            const g = c.getContext('2d');
+            g.font = pdfCssFont(size, bold);
+            g.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
+            g.textBaseline = 'alphabetic';
+            g.fillText(text, pad * PDF_SCALE, size * 1.2 * PDF_SCALE);
+            doc.addImage(c.toDataURL('image/png'), 'PNG', px - pad, y - size * 1.2, cw / PDF_SCALE, ch / PDF_SCALE, undefined, 'FAST');
+            return w;
+        }
+
+        const PDF_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        function pdfDate(str) {
+            const d = parseLocalDate(str);
+            return `${pad2(d.getDate())} ${PDF_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function buildStatementPDF(jsPDF, range, list) {
+            const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+            const PW = doc.internal.pageSize.getWidth();
+            const PH = doc.internal.pageSize.getHeight();
+            const M = 36;
+            const CW = PW - M * 2;
+            const INK = [15, 23, 42], MUTED = [100, 116, 139], GREEN = [22, 163, 74], RED = [220, 38, 38], LINE = [226, 232, 240];
+
+            const sym = getCurrencySymbol();
+            const code = getCurrencyCode() === 'CUSTOM' ? sym : getCurrencyCode();
+            const currencyLabel = code === sym ? code : `${code} (${sym})`;
+
+            // Chronological order like a bank statement, with a running balance
+            const rows = [...list].sort((a, b) =>
+                a.date.localeCompare(b.date) || String(a.createdAt || a.id).localeCompare(String(b.createdAt || b.id)));
+            const opening = range.start
+                ? round2(transactions.filter(t => t.date < range.start).reduce((sum, t) => sum + (t.type === 'income' ? t.amount : -t.amount), 0))
+                : 0;
+            const totals = calculateTotals(rows);
+            const closing = round2(opening + totals.balance);
+
+            // ---- header band
+            doc.setFillColor(22, 163, 74);
+            doc.rect(0, 0, PW, 74, 'F');
+            pdfDraw(doc, 'Finance Tracker', M, 36, { size: 20, bold: true, color: [255, 255, 255] });
+            pdfDraw(doc, 'Account Statement', M, 56, { size: 11, color: [220, 252, 231] });
+            const now = new Date();
+            pdfDraw(doc, `Generated ${pad2(now.getDate())} ${PDF_MONTHS[now.getMonth()]} ${now.getFullYear()}, ${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
+                PW - M, 36, { size: 8.5, color: [220, 252, 231], align: 'right' });
+
+            // ---- info row
+            let y = 100;
+            const colW = CW / 3;
+            [['Statement period', range.label], ['Currency', currencyLabel], ['Transactions', String(rows.length)]].forEach(([k, v], i) => {
+                pdfDraw(doc, k.toUpperCase(), M + colW * i, y, { size: 7.5, bold: true, color: MUTED });
+                pdfDraw(doc, pdfFit(doc, v, colW - 10, 11, true), M + colW * i, y + 15, { size: 11, bold: true });
+            });
+
+            // ---- summary boxes
+            y = 126;
+            const boxW = (CW - 30) / 4;
+            const boxH = 48;
+            [
+                ['Opening balance', opening, INK],
+                ['Total credits (income)', totals.income, GREEN],
+                ['Total debits (expenses)', totals.expenses, RED],
+                ['Closing balance', closing, INK]
+            ].forEach(([label, value, color], i) => {
+                const bx = M + i * (boxW + 10);
+                doc.setDrawColor(LINE[0], LINE[1], LINE[2]);
+                doc.setFillColor(248, 250, 252);
+                doc.roundedRect(bx, y, boxW, boxH, 6, 6, 'FD');
+                pdfDraw(doc, label, bx + 8, y + 15, { size: 7.5, color: MUTED });
+                const text = formatCurrency(value);
+                let size = 12;
+                while (size > 7 && pdfTextWidth(doc, text, size, true) > boxW - 16) size -= 0.5;
+                pdfDraw(doc, text, bx + 8, y + 34, { size, bold: true, color });
+            });
+
+            // ---- transactions table
+            y += boxH + 22;
+            const cols = [
+                { title: 'Date', w: 64, align: 'left' },
+                { title: 'Category', w: 90, align: 'left' },
+                { title: 'Description', w: 129, align: 'left' },
+                { title: `Debit (${sym})`, w: 78, align: 'right' },
+                { title: `Credit (${sym})`, w: 78, align: 'right' },
+                { title: `Balance (${sym})`, w: 84, align: 'right' }
+            ];
+            const colX = [];
+            let acc = M;
+            cols.forEach(c => { colX.push(acc); acc += c.w; });
+            const bottomLimit = PH - 52;
+
+            const drawHead = (yy) => {
+                doc.setFillColor(240, 253, 244);
+                doc.rect(M, yy, CW, 22, 'F');
+                doc.setDrawColor(GREEN[0], GREEN[1], GREEN[2]);
+                doc.setLineWidth(1);
+                doc.line(M, yy + 22, M + CW, yy + 22);
+                cols.forEach((c, i) => {
+                    const x = c.align === 'right' ? colX[i] + c.w - 6 : colX[i] + 6;
+                    pdfDraw(doc, pdfFit(doc, c.title, c.w - 10, 8, true), x, yy + 14.5, { size: 8, bold: true, color: [21, 128, 61], align: c.align });
+                });
+                return yy + 22;
+            };
+            const newPage = () => { doc.addPage(); y = 44; };
+            y = drawHead(y);
+
+            let zebra = 0;
+            const drawRow = (c, opt = {}) => {
+                const descLines = c.desc ? pdfWrap(doc, c.desc, cols[2].w - 12, 8, !!opt.bold, 2) : [''];
+                const catLines = c.cat ? pdfWrap(doc, c.cat, cols[1].w - 12, 8, false, 2) : [''];
+                const rh = 9 + Math.max(descLines.length, catLines.length) * 10.5;
+                if (y + rh > bottomLimit) { newPage(); y = drawHead(y); }
+                if (opt.fill) {
+                    doc.setFillColor(opt.fill[0], opt.fill[1], opt.fill[2]);
+                    doc.rect(M, y, CW, rh, 'F');
+                } else if (zebra++ % 2 === 1) {
+                    doc.setFillColor(248, 250, 252);
+                    doc.rect(M, y, CW, rh, 'F');
+                }
+                doc.setDrawColor(LINE[0], LINE[1], LINE[2]);
+                doc.setLineWidth(0.4);
+                doc.line(M, y + rh, M + CW, y + rh);
+
+                const base = y + 14;
+                if (c.date) pdfDraw(doc, c.date, colX[0] + 6, base, { size: 8, bold: !!opt.bold });
+                catLines.forEach((l, i) => pdfDraw(doc, l, colX[1] + 6, base + i * 10.5, { size: 8 }));
+                descLines.forEach((l, i) => pdfDraw(doc, l, colX[2] + 6, base + i * 10.5, { size: 8, bold: !!opt.bold }));
+                if (c.debit) pdfDraw(doc, c.debit, colX[3] + cols[3].w - 6, base, { size: 8, bold: !!opt.bold, color: RED, align: 'right' });
+                if (c.credit) pdfDraw(doc, c.credit, colX[4] + cols[4].w - 6, base, { size: 8, bold: !!opt.bold, color: GREEN, align: 'right' });
+                if (c.bal !== undefined) pdfDraw(doc, c.bal, colX[5] + cols[5].w - 6, base, { size: 8, bold: !!opt.bold, align: 'right' });
+                y += rh;
+            };
+
+            let running = opening;
+            if (range.start) {
+                drawRow({ date: pdfDate(range.start), desc: 'Opening balance', bal: formatNumber(opening) }, { bold: true, fill: [241, 245, 249] });
+            }
+            rows.forEach((t) => {
+                running = round2(running + (t.type === 'income' ? t.amount : -t.amount));
+                drawRow({
+                    date: pdfDate(t.date),
+                    cat: getTxCategoryInfo(t).name,
+                    desc: t.description || '-',
+                    debit: t.type === 'expense' ? formatNumber(t.amount) : '',
+                    credit: t.type === 'income' ? formatNumber(t.amount) : '',
+                    bal: formatNumber(running)
+                });
+            });
+            drawRow({ desc: 'Total', debit: formatNumber(totals.expenses), credit: formatNumber(totals.income) }, { bold: true, fill: [241, 245, 249] });
+            drawRow({ desc: 'Closing balance', bal: formatNumber(closing) }, { bold: true, fill: [220, 252, 231] });
+
+            // ---- expenses by category (same colours as the donut chart)
+            const breakdown = getExpenseBreakdown(rows);
+            if (breakdown.length) {
+                y += 26;
+                if (y + 60 > bottomLimit) newPage();
+                pdfDraw(doc, 'Expenses by category', M, y, { size: 11, bold: true });
+                y += 14;
+                const totalExp = breakdown.reduce((sum, e) => sum + e.amount, 0);
+                breakdown.forEach((e) => {
+                    if (y + 20 > bottomLimit) newPage();
+                    const [r, g, b] = hexToRgb(e.color);
+                    const share = totalExp ? e.amount / totalExp : 0;
+                    doc.setFillColor(r, g, b);
+                    doc.circle(M + 5, y + 4, 3.5, 'F');
+                    pdfDraw(doc, pdfFit(doc, e.name, 165, 8.5, false), M + 16, y + 7, { size: 8.5 });
+                    doc.setFillColor(241, 245, 249);
+                    doc.roundedRect(M + 190, y, 160, 8, 4, 4, 'F');
+                    doc.setFillColor(r, g, b);
+                    doc.roundedRect(M + 190, y, Math.max(8, 160 * share), 8, 4, 4, 'F');
+                    pdfDraw(doc, formatCurrency(e.amount), M + CW - 52, y + 7, { size: 8.5, bold: true, align: 'right' });
+                    pdfDraw(doc, `${share * 100 < 0.1 ? '<0.1' : (share * 100).toFixed(1)}%`, M + CW, y + 7, { size: 8.5, color: MUTED, align: 'right' });
+                    y += 18;
+                });
+            }
+
+            // ---- footer on every page
+            const pages = doc.getNumberOfPages();
+            for (let i = 1; i <= pages; i++) {
+                doc.setPage(i);
+                doc.setDrawColor(LINE[0], LINE[1], LINE[2]);
+                doc.setLineWidth(0.5);
+                doc.line(M, PH - 36, PW - M, PH - 36);
+                pdfDraw(doc, 'Generated offline by Finance Tracker. This is a computer generated statement.', M, PH - 22, { size: 7.5, color: MUTED });
+                pdfDraw(doc, `Page ${i} of ${pages}`, PW - M, PH - 22, { size: 7.5, color: MUTED, align: 'right' });
+            }
+            return doc;
+        }
+
+        async function downloadPDF() {
+            const range = getPeriodRange();
+            const list = getPeriodTransactions();
+            if (list.length === 0) {
+                showToast('No transactions in the selected period', 'error');
+                return;
+            }
+
+            const btn = $('download-pdf-btn');
+            btn.disabled = true;
+            showToast('Preparing PDF...', 'info');
+            try {
+                const jsPDF = await loadJsPDF();
+                if (document.fonts && document.fonts.load) {
+                    try {
+                        await Promise.all([
+                            document.fonts.load('400 12px Inter', '₹€£¥0123 Abc'),
+                            document.fonts.load('700 12px Inter', '₹€£¥0123 Abc')
+                        ]);
+                    } catch (e) { /* fall back to system fonts */ }
+                }
+                const doc = buildStatementPDF(jsPDF, range, list);
+                const uri = doc.output('datauristring');
+                const b64 = uri.slice(uri.indexOf('base64,') + 7);
+                const ok = await saveFile(`finance-statement-${range.tag}.pdf`, b64, 'application/pdf', { base64: true });
+                if (ok) {
+                    showToast('PDF statement ready', 'success');
+                    vibrate([30]);
+                }
+            } catch (e) {
+                console.error('PDF failed:', e);
+                showToast('Could not create the PDF', 'error');
+            } finally {
+                btn.disabled = false;
             }
         }
 
@@ -1319,17 +1909,69 @@
             return { income, expenses, balance: round2(income - expenses) };
         }
 
-        function getCategoryTotals(type, list) {
-            const totals = {};
-            list.filter(t => t.type === type).forEach(t => {
-                totals[t.category] = (totals[t.category] || 0) + t.amount;
-            });
-            return totals;
-        }
-
         function getCategoryInfo(categoryId, type) {
             const categories = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
             return categories.find(c => c.id === categoryId) || { name: categoryId, icon: 'more-horizontal', color: 'category-other' };
+        }
+
+        // Info for one transaction: custom names ("Rent", "Pets"...) replace the plain "Other"
+        function getTxCategoryInfo(t) {
+            const list = t.type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+            const base = list.find(c => c.id === t.category);
+            if (t.customCategory) {
+                return {
+                    ...(base || { icon: 'more-horizontal', color: 'category-other' }),
+                    name: t.customCategory, custom: true, key: 'c:' + t.customCategory.toLowerCase()
+                };
+            }
+            if (base) return { ...base, custom: false, key: base.id };
+            // unknown id (old or imported data): treat it like a custom name
+            return { icon: 'more-horizontal', color: 'category-other', name: String(t.category), custom: true, key: 'c:' + String(t.category).toLowerCase() };
+        }
+
+        function hslToHex(h, s, l) {
+            s /= 100; l /= 100;
+            const k = (n) => (n + h / 30) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            const hex = (x) => Math.round(255 * x).toString(16).padStart(2, '0');
+            return '#' + hex(f(0)) + hex(f(8)) + hex(f(4));
+        }
+
+        function hexToRgb(hex) {
+            const n = parseInt(hex.slice(1), 16);
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+
+        // Distinct colour per category. Built-ins are fixed; custom ones are assigned once and remembered.
+        function getCategoryColor(info) {
+            if (!info.custom) return FIXED_CATEGORY_COLORS[info.id] || '#64748b';
+            const map = settings.customCategoryColors || {};
+            if (map[info.key] && /^#[0-9a-f]{6}$/i.test(map[info.key])) return map[info.key];
+
+            const used = new Set([...Object.values(FIXED_CATEGORY_COLORS), ...Object.values(map)]);
+            let color = CUSTOM_COLOR_POOL.find(c => !used.has(c));
+            if (!color) {
+                let i = Object.keys(map).length;
+                do { color = hslToHex((i * 137.508) % 360, 68, 46); i++; } while (used.has(color));
+            }
+            settings.customCategoryColors = { ...map, [info.key]: color };
+            saveSetting('customCategoryColors', settings.customCategoryColors);
+            return color;
+        }
+
+        // Expenses grouped by category (custom names count as their own category), biggest first
+        function getExpenseBreakdown(list) {
+            const map = new Map();
+            list.filter(t => t.type === 'expense').forEach(t => {
+                const info = getTxCategoryInfo(t);
+                const e = map.get(info.key) || { key: info.key, name: info.name, info, amount: 0 };
+                e.amount += t.amount;
+                map.set(info.key, e);
+            });
+            return [...map.values()]
+                .map(e => ({ ...e, amount: round2(e.amount), color: getCategoryColor(e.info) }))
+                .sort((a, b) => b.amount - a.amount);
         }
 
         function getMonthlySpent() {
@@ -1364,6 +2006,7 @@
         }
 
         function updateBudget() {
+            queueMicrotask(() => syncNative());
             const budget = Number(settings.monthlyBudget) || 0;
             const hasBudget = budget > 0;
             $('budget-empty').classList.toggle('hidden', hasBudget);
@@ -1406,15 +2049,18 @@
             }
         }
 
+        function chartBorderColor() {
+            return document.documentElement.classList.contains('dark') ? '#1e293b' : '#ffffff';
+        }
+
         function updateChart() {
             const ctx = $('expense-chart').getContext('2d');
-            const expenseTotals = getCategoryTotals('expense', getPeriodTransactions());
-            const categories = Object.keys(expenseTotals);
-            const amounts = Object.values(expenseTotals);
+            const entries = getExpenseBreakdown(getPeriodTransactions());
+            chartEntries = entries;
             const noDataEl = $('no-chart-data');
             const legendEl = $('chart-legend');
 
-            if (categories.length === 0) {
+            if (entries.length === 0) {
                 noDataEl.classList.remove('hidden');
                 if (expenseChart) {
                     expenseChart.destroy();
@@ -1425,14 +2071,20 @@
             }
 
             noDataEl.classList.add('hidden');
-            const labels = categories.map(c => getCategoryInfo(c, 'expense').name);
-            const colors = categories.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]);
-            const total = amounts.reduce((a, b) => a + b, 0);
+            const total = entries.reduce((sum, e) => sum + e.amount, 0);
+            const labels = entries.map(e => e.name);
+            const colors = entries.map(e => e.color);
+
+            // Minimum slice: a tiny expense still gets a visible arc next to a huge one.
+            // Only the drawn size is adjusted - tooltips and legend always show the real amounts.
+            const minShare = Math.min(0.04, 0.5 / entries.length);
+            const drawn = entries.map(e => Math.max(e.amount, total * minShare));
 
             if (expenseChart) {
                 expenseChart.data.labels = labels;
-                expenseChart.data.datasets[0].data = amounts;
+                expenseChart.data.datasets[0].data = drawn;
                 expenseChart.data.datasets[0].backgroundColor = colors;
+                expenseChart.data.datasets[0].borderColor = chartBorderColor();
                 expenseChart.update();
             } else {
                 expenseChart = new Chart(ctx, {
@@ -1440,16 +2092,17 @@
                     data: {
                         labels,
                         datasets: [{
-                            data: amounts,
+                            data: drawn,
                             backgroundColor: colors,
-                            borderWidth: 0,
-                            hoverOffset: 8
+                            borderColor: chartBorderColor(),
+                            borderWidth: 2,
+                            hoverOffset: 6
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        cutout: '70%',
+                        cutout: '68%',
                         plugins: {
                             legend: { display: false },
                             tooltip: {
@@ -1460,10 +2113,11 @@
                                 cornerRadius: 8,
                                 callbacks: {
                                     label: (context) => {
-                                        const data = context.dataset.data;
-                                        const sum = data.reduce((a, b) => a + b, 0);
-                                        const percentage = ((context.raw / sum) * 100).toFixed(1);
-                                        return `${context.label}: ${formatCurrency(context.raw)} (${percentage}%)`;
+                                        const e = chartEntries[context.dataIndex];
+                                        if (!e) return '';
+                                        const sum = chartEntries.reduce((a, x) => a + x.amount, 0);
+                                        const pct = sum ? (e.amount / sum) * 100 : 0;
+                                        return `${e.name}: ${formatCurrency(e.amount)} (${pct < 0.1 ? '<0.1' : pct.toFixed(1)}%)`;
                                     }
                                 }
                             }
@@ -1472,21 +2126,20 @@
                 });
             }
 
-            legendEl.innerHTML = categories.map((cat, i) => {
-                const info = getCategoryInfo(cat, 'expense');
-                const percentage = ((amounts[i] / total) * 100).toFixed(1);
+            legendEl.innerHTML = entries.map((e) => {
+                const pct = total ? (e.amount / total) * 100 : 0;
                 return `
                     <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 text-sm">
-                        <span class="w-3 h-3 rounded-full" style="background: ${colors[i]}"></span>
-                        <span class="font-medium text-slate-700">${escapeHtml(info.name)}</span>
-                        <span class="text-slate-500">${formatCurrencyCompact(amounts[i])} (${percentage}%)</span>
+                        <span class="w-3 h-3 rounded-full" style="background: ${e.color}"></span>
+                        <span class="font-medium text-slate-700">${escapeHtml(e.name)}</span>
+                        <span class="text-slate-500">${escapeHtml(formatCurrencyCompact(e.amount))} (${pct < 0.1 ? '<0.1' : pct.toFixed(1)}%)</span>
                     </div>
                 `;
             }).join('');
         }
 
         function matchesSearch(t, q) {
-            const info = getCategoryInfo(t.category, t.type);
+            const info = getTxCategoryInfo(t);
             const haystack = [
                 info.name, t.description || '', t.type, String(t.amount),
                 t.amount.toFixed(2), t.date, formatDisplayDate(t.date)
@@ -1513,7 +2166,7 @@
 
             const filtered = getHistoryTransactions();
             const total = transactions.length;
-            const filtersActive = settings.period !== 'all' || searchQuery.trim() !== '';
+            const filtersActive = isFilterActive() || searchQuery.trim() !== '';
 
             countEl.textContent = filtersActive
                 ? `${filtered.length} of ${total}`
@@ -1528,13 +2181,13 @@
             }
 
             listEl.innerHTML = filtered.map(t => {
-                const info = getCategoryInfo(t.category, t.type);
+                const info = getTxCategoryInfo(t);
                 const isIncome = t.type === 'income';
                 const id = escapeHtml(t.id);
 
                 return `
                     <div class="transaction-item px-4 py-3 flex items-center gap-3" data-id="${id}">
-                        <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center ${info.color}">
+                        <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center ${info.custom ? '' : info.color}" ${info.custom ? `style="background:${getCategoryColor(info)}26;color:${getCategoryColor(info)}"` : ''}>
                             <i data-lucide="${info.icon}" class="w-5 h-5"></i>
                         </div>
                         <div class="flex-1 min-w-0">
@@ -1553,6 +2206,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" class="loan-btn" style="padding:.3rem .5rem" data-loan="${id}">${t.loan ? (t.loan.settled ? '✓ Loan' : 'Loan ●') : 'Loan'}</button>
                             <button
                                 class="edit-btn w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-base flex items-center justify-center transition-colors"
                                 data-action="edit" data-id="${id}" aria-label="Edit transaction" title="Edit"
@@ -1578,6 +2232,22 @@
                 categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
         }
 
+        function handleCategoryChange(focus = false) {
+            const v = $('category').value;
+            const show = v === 'other' || v === 'other-income';
+            $('custom-category-wrap').classList.toggle('hidden', !show);
+            if (!show) $('custom-category').value = '';
+            else if (focus) setTimeout(() => $('custom-category').focus(), 50);
+        }
+
+        function refreshCustomCategoryList() {
+            const names = new Map();
+            transactions.forEach(t => { if (t.customCategory) names.set(t.customCategory.toLowerCase(), t.customCategory); });
+            $('custom-category-list').innerHTML = [...names.values()]
+                .sort((a, b) => a.localeCompare(b))
+                .map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+        }
+
         function updateSettingsUI() {
             const hasPin = !!settings.pinHash;
             $('pin-status').textContent = hasPin ? 'PIN lock is on. The app locks when you reopen it.' : 'PIN lock is off.';
@@ -1588,9 +2258,16 @@
             $('last-backup-text').textContent = settings.lastBackupAt
                 ? `Last backup: ${new Date(settings.lastBackupAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`
                 : 'No backup yet.';
+
+            $('currency-select').value = CURRENCIES[settings.currency] ? settings.currency : 'INR';
+            $('custom-currency-wrap').classList.toggle('hidden', settings.currency !== 'CUSTOM');
+            const symInput = $('custom-currency-input');
+            if (document.activeElement !== symInput) symInput.value = settings.customCurrencySymbol || '';
         }
 
         function renderAll() {
+            queueMicrotask(() => { renderLoans(); syncNative(); });
+            applyCurrencyUI();
             updatePeriodUI();
             updateSummaryCards();
             updateBudget();
@@ -1611,6 +2288,7 @@
             const submitBtn = $('submit-btn');
 
             form.reset();
+            refreshCustomCategoryList();
             $('transaction-id').value = '';
             $('date').value = getTodayDateString();
 
@@ -1624,6 +2302,8 @@
 
                 $('amount').value = transaction.amount;
                 $('category').value = transaction.category;
+                $('custom-category').value = transaction.customCategory || '';
+                handleCategoryChange(false);
                 $('description').value = transaction.description || '';
                 $('date').value = transaction.date;
             } else {
@@ -1632,6 +2312,9 @@
                 handleTypeChange('income');
             }
 
+            $('loan-check').checked = !!(transaction && transaction.loan);
+            $('loan-person').value = transaction && transaction.loan ? transaction.loan.person : '';
+            $('loan-person').classList.toggle('hidden', !$('loan-check').checked);
             showOverlay('modal-overlay');
             setTimeout(() => $('amount').focus(), 100);
         }
@@ -1649,6 +2332,7 @@
                 }
             });
             populateCategorySelect(type);
+            handleCategoryChange(false);
         }
 
         function openDeleteModal(id) {
@@ -1687,7 +2371,7 @@
             const id = formData.get('id');
             const type = formData.get('type');
             const amount = round2(parseFloat(formData.get('amount')));
-            const category = formData.get('category');
+            let category = formData.get('category');
             const description = (formData.get('description') || '').trim();
             const date = formData.get('date');
 
@@ -1701,6 +2385,17 @@
                 return;
             }
 
+            // Custom category: only available under "Other"
+            let customCategory = '';
+            if (category === 'other' || category === 'other-income') {
+                customCategory = cleanCustomName($('custom-category').value);
+                const baseList = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+                const same = baseList.find(c => c.name.toLowerCase() === customCategory.toLowerCase());
+                if (same) { category = same.id; customCategory = ''; }   // e.g. user typed an existing name
+            }
+
+            const isLoan = $('loan-check').checked, person = $('loan-person').value.trim();
+            if (isLoan && !person) { showToast('व्यक्ति का नाम लिखें', 'error'); return; }
             const spentBefore = getMonthlySpent();
             const now = new Date().toISOString();
             let saved;
@@ -1712,11 +2407,15 @@
                     return;
                 }
                 saved = { ...existing, type, amount, category, description, date, updatedAt: now };
+                if (customCategory) saved.customCategory = customCategory; else delete saved.customCategory;
+                if (isLoan) saved.loan = { person, settled: !!(existing.loan && existing.loan.settled) }; else delete saved.loan;
                 if (!(await persistTransactions([saved]))) return;
                 transactions[transactions.indexOf(existing)] = saved;
                 showToast('Transaction updated', 'success');
             } else {
                 saved = { id: generateId(), type, amount, category, description, date, createdAt: now };
+                if (customCategory) saved.customCategory = customCategory;
+                if (isLoan) saved.loan = { person, settled: false };
                 if (!(await persistTransactions([saved]))) return;
                 transactions.unshift(saved);
                 showToast('Transaction added', 'success');
@@ -2093,7 +2792,7 @@
             $('import-file-input').addEventListener('change', (e) => {
                 if (e.target.files.length > 0) importJSON(e.target.files[0]);
             });
-            $('download-csv-btn').addEventListener('click', downloadCSV);
+            $('download-csv-btn').addEventListener('click', () => gatedDownload(downloadCSV));
             $('banner-backup-btn').addEventListener('click', exportJSON);
             $('banner-later-btn').addEventListener('click', snoozeBackupReminder);
             $('settings-backup-btn').addEventListener('click', exportJSON);
@@ -2103,6 +2802,15 @@
                 b.addEventListener('click', () => setPeriod(b.dataset.period));
             });
             $('history-period').addEventListener('change', (e) => setPeriod(e.target.value));
+            $('day-picker').addEventListener('change', (e) => setDay(e.target.value));
+            $('history-day-picker').addEventListener('change', (e) => setDay(e.target.value));
+            $('day-chip-clear').addEventListener('click', () => setPeriod('month'));
+
+            // Category -> custom name box, currency, PDF
+            $('category').addEventListener('change', () => handleCategoryChange(true));
+            $('currency-select').addEventListener('change', handleCurrencyChange);
+            $('custom-currency-input').addEventListener('input', handleCustomSymbolInput);
+            $('download-pdf-btn').addEventListener('click', () => gatedDownload(downloadPDF));
 
             // Search + list actions
             $('search-input').addEventListener('input', handleSearchInput);
@@ -2192,7 +2900,9 @@
 
             // Theme: saved choice wins, otherwise keep what the early script picked
             if (settings.theme === 'dark' || settings.theme === 'light') applyTheme(settings.theme);
-            if (!PERIOD_LABELS[settings.period]) settings.period = 'all';
+            if (!CURRENCIES[settings.currency]) settings.currency = 'INR';
+            buildCurrencySelect();
+            applyCurrencyUI();
 
             document.body.classList.remove('booting');
 
@@ -2203,6 +2913,7 @@
                 renderAll();
                 handleLaunchAction();
             }
+            AutoTrack.start();
         }
 
         init();
@@ -2224,5 +2935,166 @@
             document.body.classList.add('pwa-standalone');
         }
     </script>
+<script>
+/* ===== Udhaar/Loans + Auto-Track ===== */
+let loanTab = 'get', loanTarget = null;
+const Native = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AutoTrack;
+
+function renderLoans() {
+    const all = transactions.filter(t => t.loan);
+    const dir = t => t.type === 'expense' ? 'get' : 'pay';
+    const due = d => round2(all.filter(t => dir(t) === d && !t.loan.settled).reduce((s, t) => s + t.amount, 0));
+    $('loan-get').textContent = 'To Receive (लेना है) ' + formatCurrency(due('get'));
+    $('loan-pay').textContent = 'To Pay (देना है) ' + formatCurrency(due('pay'));
+    ['get', 'pay'].forEach(d => $('loan-' + d).classList.toggle('on', loanTab === d));
+    $('loan-total').textContent = formatCurrency(due(loanTab));
+    const list = all.filter(t => dir(t) === loanTab).sort((a, b) => a.loan.settled - b.loan.settled || b.date.localeCompare(a.date));
+    $('loan-list').innerHTML = list.map(t => `<div class="rounded-2xl border border-slate-200 p-3 flex items-center gap-3" style="opacity:${t.loan.settled ? .55 : 1}">
+        <div class="flex-1 min-w-0"><p class="font-medium text-slate-900 truncate">${escapeHtml(t.loan.person)}</p>
+        <p class="text-xs text-slate-500">${formatCurrency(t.amount)} • ${formatDisplayDate(t.date)}</p></div>
+        <button type="button" class="loan-btn" data-settle="${escapeHtml(t.id)}">${t.loan.settled ? 'Undo' : 'Mark Settled'}</button></div>`).join('')
+        || '<p class="text-sm text-slate-500 text-center py-6">कोई उधार नहीं</p>';
+}
+async function saveTx(t) {
+    if (!(await persistTransactions([t]))) return;
+    transactions[transactions.findIndex(x => x.id === t.id)] = t;
+    renderAll();
+}
+function askLoan(id) {
+    const t = transactions.find(x => x.id === id);
+    if (!t) return;
+    loanTarget = id;
+    $('loan-name').value = t.loan ? t.loan.person : t.description;
+    $('loan-remove').classList.toggle('hidden', !t.loan);
+    showOverlay('loan-modal');
+}
+function syncNative() {
+    if (Native()) Native().setConfig({ budget: Number(settings.monthlyBudget) || 0, spent: getMonthlySpent(),
+        month: getTodayDateString().slice(0, 7), symbol: String(getCurrencySymbol()),
+        custom: settings.currency === 'CUSTOM' ? settings.customCurrencySymbol : '' }).catch(console.error);
+}
+let draining = false;
+async function drainAuto() {
+    if (!Native() || draining) return;
+    draining = true;
+    try {
+        const { items } = await Native().getPending();
+        if (items.length) {
+            const have = new Set(transactions.map(t => t.id));
+            const fresh = items.filter(i => !have.has(i.id)).map(i => normalizeTransaction({ ...i,
+                category: i.type === 'expense' ? 'other' : 'other-income', createdAt: new Date().toISOString() })).filter(Boolean);
+            if (fresh.length && !(await persistTransactions(fresh))) return;
+            transactions.unshift(...fresh);
+            await Native().ack({ ids: items.map(i => i.id) });
+            if (appRendered && !isLocked) { renderAll(); showToast(fresh.length + ' auto entry added', 'success'); }
+        }
+        syncNative();
+    } catch (e) { console.error(e); } finally { draining = false; }
+}
+async function refreshAuto() {
+    if (!Native()) { $('auto-status').textContent = 'सिर्फ़ Android ऐप में उपलब्ध'; return; }
+    const s = await Native().getStatus();
+    $('auto-toggle').checked = s.enabled;
+    $('auto-status').textContent = !s.enabled ? 'Off' : s.access ? 'On — चालू है' : 'Permission बाकी है';
+}
+const AutoTrack = { start() { drainAuto(); refreshAuto(); } };
+
+document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'nav-udhaar' || b.id === 'udhaar-open') { renderLoans(); showOverlay('udhaar-modal'); }
+    else if (b.id === 'udhaar-close') hideOverlay('udhaar-modal');
+    else if (b.id === 'loan-get' || b.id === 'loan-pay') { loanTab = b.id.slice(5); renderLoans(); }
+    else if (b.dataset.loan) askLoan(b.dataset.loan);
+    else if (b.dataset.settle) {
+        const t = transactions.find(x => x.id === b.dataset.settle);
+        saveTx({ ...t, loan: { ...t.loan, settled: !t.loan.settled } });
+    } else if (b.id === 'loan-cancel') hideOverlay('loan-modal');
+    else if (b.id === 'loan-save' || b.id === 'loan-remove') {
+        const t = { ...transactions.find(x => x.id === loanTarget) };
+        const person = $('loan-name').value.trim();
+        if (b.id === 'loan-remove') delete t.loan;
+        else if (!person) return showToast('व्यक्ति का नाम लिखें', 'error');
+        else t.loan = { person, settled: !!(t.loan && t.loan.settled) };
+        saveTx(t); hideOverlay('loan-modal');
+    } else if (b.id === 'auto-access' && Native()) Native().openAccessSettings();
+});
+$('loan-check').addEventListener('change', e => $('loan-person').classList.toggle('hidden', !e.target.checked));
+$('auto-toggle').addEventListener('change', async e => {
+    if (Native()) await Native().setEnabled({ enabled: e.target.checked });
+    syncNative(); refreshAuto();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && appRendered) AutoTrack.start(); });
+setInterval(() => { if (!document.hidden && appRendered) drainAuto(); }, 5000);
+</script>
+<script src="ads-config.js"></script>
+<script>
+/* ===== Rewarded ad before PDF/CSV (never blocks offline) ===== */
+const AD_TEST_ID = 'ca-app-pub-3940256099942544/5224354917';
+const AD_UNIT = window.REWARDED_AD_UNIT_ID || AD_TEST_ID;
+const AdPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+let adsInit = null, adBusy = false, adDownload = null;
+
+function initAds() {
+    if (!adsInit) adsInit = (async () => {
+        const ad = AdPlugin();
+        await ad.initialize();
+        try {   // consent form (only shown where the law needs it, e.g. EU)
+            const c = await ad.requestConsentInfo();
+            if (c.isConsentFormAvailable && c.status === 'REQUIRED') await ad.showConsentForm();
+        } catch (e) { console.warn(e); }
+    })().catch(e => { adsInit = null; throw e; });
+    return adsInit;
+}
+const within = (p, ms) => new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('ad timeout')), ms);
+    p.then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); });
+});
+
+// resolves true = give the file (rewarded or ad unavailable), false = user closed the ad early
+async function runRewardedAd() {
+    const ad = AdPlugin(), handles = [];
+    let rewarded = false, done, startTimer;
+    const result = new Promise(r => { done = r; });
+    try {
+        await within((async () => {
+            await initAds();
+            await ad.prepareRewardVideoAd({ adId: AD_UNIT, isTesting: AD_UNIT === AD_TEST_ID, npa: true });
+        })(), 3000);
+        const on = async (name, fn) => handles.push(await ad.addListener(name, fn));
+        await on('onRewardedVideoAdShowed', () => clearTimeout(startTimer));
+        await on('onRewardedVideoAdReward', () => { rewarded = true; });
+        await on('onRewardedVideoAdDismissed', () => setTimeout(() => done(rewarded), 300));
+        await on('onRewardedVideoAdFailedToShow', () => done(true));
+        startTimer = setTimeout(() => done(true), 3000);
+        ad.showRewardVideoAd().then(() => { rewarded = true; }, () => done(true));
+        return await result;
+    } catch (e) {
+        console.warn('Ad skipped:', e);
+        return true;
+    } finally {
+        clearTimeout(startTimer);
+        handles.forEach(h => h.remove());
+    }
+}
+function gatedDownload(fn) {
+    if (adBusy) return;
+    if (!transactions.length || !AdPlugin() || !navigator.onLine) return fn();
+    adDownload = fn;
+    initAds().catch(console.warn);
+    showOverlay('ad-modal');
+}
+$('ad-cancel').addEventListener('click', () => hideOverlay('ad-modal'));
+$('ad-watch').addEventListener('click', async () => {
+    if (adBusy) return;
+    adBusy = true;
+    hideOverlay('ad-modal');
+    showToast('Ad लोड हो रहा है…', 'info');
+    try {
+        if (await runRewardedAd()) await adDownload();
+        else showToast('डाउनलोड के लिए पूरा Ad देखें', 'info');
+    } finally { adBusy = false; }
+});
+</script>
 </body>
 </html>
