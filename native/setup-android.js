@@ -25,8 +25,8 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        registerPlugin(AutoTrackPlugin.class);
         super.onCreate(savedInstanceState);
+    registerPlugin(AutoTrackPlugin.class);
     }
 }
 `);
