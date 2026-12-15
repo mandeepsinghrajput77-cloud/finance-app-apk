@@ -48,4 +48,12 @@ x = fs.readFileSync(mf, 'utf8')
 if (!x.includes('android.permission.INTERNET'))
   x = x.replace('</manifest>', '    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>');
 fs.writeFileSync(mf, x);
-console.log('AutoTrack + AdMob installed');
+// R8 (minify) fix: WorkDatabase_Impl (AdMob की WorkManager) का constructor न हटे, वरना ऐप खुलते ही crash होता है
+fs.writeFileSync('android/app/autotrack-rules.pro', `-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.** { *; }
+-keep class com.mandeep.financetracker.** { *; }
+`);
+const gradle = 'android/app/build.gradle';
+if (!fs.readFileSync(gradle, 'utf8').includes('autotrack-rules.pro'))
+  fs.appendFileSync(gradle, "\nandroid { buildTypes { release { proguardFile 'autotrack-rules.pro' } } }\n");
+console.log('AutoTrack + AdMob installed (keep rules added)');
